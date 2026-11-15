@@ -1,27 +1,27 @@
 /*
  * File:   main.c
- * Author: Õsis Valois Sampaio e Guilherme Paiva Peres
+ * Author: √çsis Valois Sampaio e Guilherme Paiva Peres
  *
  * Created on 12 de Novembro de 2026, 19:18
  */
 
+#define _XTAL_FREQ 4000000
+
 #pragma config FOSC  = XT       // Cristal de 4 MHz
-#pragma config WDTE  = ON       // Watchdog ligado (n„o pode ser desligado por software)
+#pragma config WDTE  = ON       // Watchdog ligado (n√£o pode ser desligado por software)
 #pragma config PWRTE = ON       // Power-up timer
 #pragma config BOREN = ON       // Brown-out reset
 #pragma config LVP   = OFF      // Libera o RB3 como I/O comum
-#pragma config CPD   = OFF      // Sem proteÁ„o da EEPROM de dados
-#pragma config WRT   = OFF      // Sem proteÁ„o de escrita na flash
-#pragma config CP    = OFF      // Sem proteÁ„o de cÛdigo
+#pragma config CPD   = OFF      // Sem prote√ß√£o da EEPROM de dados
+#pragma config WRT   = OFF      // Sem prote√ß√£o de escrita na flash
+#pragma config CP    = OFF      // Sem prote√ß√£o de c√≥digo
 
 #include <xc.h>
 #include <stdint.h>
 #include <mainFunctions.h>
 #include <config.h>
 
-#include "lcd.h"
-
-#define _XTAL_FREQ 4000000 
+#include "lcd.h" 
 
 int segundos = 0;
 int instanteUltimaMedicao = 0;
@@ -47,11 +47,11 @@ void __interrupt() relogio(void)
 }
 
 void main(void) {
-    char buffer[20];     //vari·vel para a funÁ„o sprintf
+    char buffer[20];     //vari√°vel para a fun√ß√£o sprintf
     
-    TRISA = 0xFF;           // RA0-RA5 entradas (analÛgicas)
+    TRISA = 0xFF;           // RA0-RA5 entradas (anal√≥gicas)
     TRISB = 0xFF;           // RB0, RB4, RB5 entradas
-    TRISC = 0b10000001;     // RC0 (T1CKI) e RC7 (RX) entradas, resto saÌda
+    TRISC = 0b10000001;     // RC0 (T1CKI) e RC7 (RX) entradas, resto sa√≠da
     TRISD = 0x00;           // LCD
     TRISE = 0x00;           // enables e alerta
     
@@ -68,50 +68,50 @@ void main(void) {
      OPTION_REGbits.PS2
      */
     
-    // configurando o Timer 1 e interrupÁıes
+    // configurando o Timer 1 e interrup√ß√µes
     T1CONbits.TMR1CS = 1;   // clock externo
-    T1CONbits.T1SYNC = 1;   // assÌncrono
-    PIE1bits.TMR1IE = 1;    // habilito interrupÁ„o do timer 1
-    INTCONbits.PEIE = 1;    // habilita perifÈricos (timer 1)
+    T1CONbits.T1SYNC = 1;   // ass√≠ncrono
+    PIE1bits.TMR1IE = 1;    // habilito interrup√ß√£o do timer 1
+    INTCONbits.PEIE = 1;    // habilita perif√©ricos (timer 1)
     PIR1bits.TMR1IF = 0;    // limpa flag
     
     T1CONbits.T1CKPS0 = 0;  // prescaler 1:1
     T1CONbits.T1CKPS1 = 0;
     
-    // configurando interrupÁ„o da tampa
-    INTCONbits.INTE = 1;        // habilita interrupÁ„o do pino RB0/INT
+    // configurando interrup√ß√£o da tampa
+    INTCONbits.INTE = 1;        // habilita interrup√ß√£o do pino RB0/INT
     OPTION_REGbits.INTEDG = 0;  // borda de descida (botao pull-up)
     INTCONbits.INTF = 0;        // limpa flag antes
     
-    // configurando interrupÁ„o do botao do display
-    INTCONbits.RBIE = 1;    // ativa interrupÁ„o nos pinos RB4 a RB
+    // configurando interrup√ß√£o do botao do display
+    INTCONbits.RBIE = 1;    // ativa interrup√ß√£o nos pinos RB4 a RB
     INTCONbits.RBIF = 0;    // limpa flag
     
-    INTCONbits.GIE = 1;     // habilita a interrupÁ„o global
+    INTCONbits.GIE = 1;     // habilita a interrup√ß√£o global
     T1CONbits.ON = 1;       // liga timer 1
     
     
-    Lcd_Init();             //necess·rio para o LCD iniciar
+    Lcd_Init();             //necess√°rio para o LCD iniciar
     Lcd_Clear();            // limpa LCD
-    Lcd_Set_Cursor(1,1);    // pıe cursor linha 1 coluna 1
+    Lcd_Set_Cursor(1,1);    // p√µe cursor linha 1 coluna 1
      
     while(1){
-        // escrever no lcd se o bot„o foi pressionado
+        // escrever no lcd se o bot√£o foi pressionado
         if(!BOTAO){
             
         }
         
-        // mediÁ„o
+        // medi√ß√£o
         if(segundos - instanteUltimaMedicao >= INTERVALO_MEDICAO_S){
             instanteUltimaMedicao = segundos;
             /*
-             * lÍ temperaturas, bateria e peso;
-             * decidir se liga ou n„o o aquecedor;
+             * l√™ temperaturas, bateria e peso;
+             * decidir se liga ou n√£o o aquecedor;
              * decidir se liga o alerta;
              */
         }
 
-        // pesagem pÛs manejo
+        // pesagem p√≥s manejo
         if(segundos - instanteUltimoManejo >= ESPERA_POS_MANEJO_S){
             // instanteUltimoManejo = segundos;
             // pesa de novo e calcula quanto foi retirado
@@ -123,9 +123,9 @@ void main(void) {
         }
 
         SLEEP();    // entra no modo sleep
-        NOP();      // um ciclo de m·quina sem fazer nada
+        NOP();      // um ciclo de m√°quina sem fazer nada
 
-        // limpar flags de interrupÁ„o que podem ter acordado o pic
+        // limpar flags de interrup√ß√£o que podem ter acordado o pic
         PIR1bits.TMR1IF = 0;
         INTCONbits.INTF = 0;
         INTCONbits.RBIF = 0;
