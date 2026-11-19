@@ -23,10 +23,26 @@
 
 #include "lcd.h" 
 
+// tempo
 int segundos = 0;
 int instanteUltimaMedicao = 0;
 int instanteUltimoManejo = 0;
 int instanteUltimoBotaoDisplay = 0;
+
+// peso
+int pesoAnterior = 0;
+int pesoPosterior = 0;
+int pesoDiferenca = 0;
+int pesoReal = 0;
+int pesoBruto = 0;
+int crescimentoDaColmeia = 0;
+
+// temperaturas
+int temperaturaInterna = 0;
+int temperaturaExterna = 0;
+
+// log de ultimo manejo em dias
+int diasUltimoManejo = 0;
 
 void __interrupt() relogio(void)
 {
@@ -38,6 +54,7 @@ void __interrupt() relogio(void)
     if(INTCONbits.INTF){            // se foi a tampa
         INTCONbits.INTF = 0;        // limpa flag
         instanteUltimoManejo = segundos; // registra o momento do manejo
+        pesoAnterior = lerPeso();
     }
     
     if(INTCONbits.RBIF){            // se foi o botao do display
@@ -47,8 +64,6 @@ void __interrupt() relogio(void)
 }
 
 void main(void) {
-    char buffer[20];     //variável para a função sprintf
-    
     TRISA = 0xFF;           // RA0-RA5 entradas (analógicas)
     TRISB = 0xFF;           // RB0, RB4, RB5 entradas
     TRISC = 0b10000001;     // RC0 (T1CKI) e RC7 (RX) entradas, resto saída
@@ -61,71 +76,91 @@ void main(void) {
     
     OPTION_REGbits.RBPU = 0; // ativa pull-up
     OPTION_REGbits.PSA = 1; // prescaler do WDT
-    /*
-     configurar prescaler do watchdog timer
-     OPTION_REGbits.PS0
-     OPTION_REGbits.PS1
-     OPTION_REGbits.PS2
-     */
     
-    // configurando o Timer 1 e interrupções
+    // configura  prescaler do watchdog timer
+    // 1:128
+    OPTION_REGbits.PS0 = 1;
+    OPTION_REGbits.PS1 = 1;
+    OPTION_REGbits.PS2 = 1;
+     
+    // configurando o Timer 1 e interrupcoes
     T1CONbits.TMR1CS = 1;   // clock externo
-    T1CONbits.T1SYNC = 1;   // assíncrono
-    PIE1bits.TMR1IE = 1;    // habilito interrupção do timer 1
-    INTCONbits.PEIE = 1;    // habilita periféricos (timer 1)
+    T1CONbits.T1SYNC = 1;   // assincrono
+    PIE1bits.TMR1IE = 1;    // habilito interrupcao do timer 1
+    INTCONbits.PEIE = 1;    // habilita perifericos (timer 1)
     PIR1bits.TMR1IF = 0;    // limpa flag
     
     T1CONbits.T1CKPS0 = 0;  // prescaler 1:1
     T1CONbits.T1CKPS1 = 0;
     
-    // configurando interrupção da tampa
-    INTCONbits.INTE = 1;        // habilita interrupção do pino RB0/INT
+    // configurando interrupcao da tampa
+    INTCONbits.INTE = 1;        // habilita interrupcao do pino RB0/INT
     OPTION_REGbits.INTEDG = 0;  // borda de descida (botao pull-up)
     INTCONbits.INTF = 0;        // limpa flag antes
     
-    // configurando interrupção do botao do display
-    INTCONbits.RBIE = 1;    // ativa interrupção nos pinos RB4 a RB
+    // configurando interrupcao do botao do display
+    INTCONbits.RBIE = 1;    // ativa interrupcaoo nos pinos RB4 a RB
     INTCONbits.RBIF = 0;    // limpa flag
     
-    INTCONbits.GIE = 1;     // habilita a interrupção global
+    inicializarInputAnalogico();
+    
+    INTCONbits.GIE = 1;     // habilita a interrupcaoo global
     T1CONbits.ON = 1;       // liga timer 1
     
     
-    Lcd_Init();             //necessário para o LCD iniciar
+    Lcd_Init();             //necessario para o LCD iniciar
     Lcd_Clear();            // limpa LCD
-    Lcd_Set_Cursor(1,1);    // põe cursor linha 1 coluna 1
+    Lcd_Set_Cursor(1,1);    // poe cursor linha 1 coluna 1
      
     while(1){
-        // escrever no lcd se o botão foi pressionado
+        CLRWDT();
+        
+        // escrever no lcd se o botao foi pressionado
         if(!BOTAO){
+            instanteUltimoBotaoDisplay = segundos;
+            /*
+             * deve mostrar:
+             * 1. tempExt e tempInt
+             * 2. peso
+             * 3. crescimento nos ultimos 30 dias
+             * 4. ha quantos dias houve o ultimo manejo + bateria
+             */
             
+            atualizarDisplay(temperaturaInterna, temperaturaExterna, pesoReal,
+                             crescimentoDaColmeia, diasUltimoManejo);
         }
         
-        // medição
+        // medicao
         if(segundos - instanteUltimaMedicao >= INTERVALO_MEDICAO_S){
             instanteUltimaMedicao = segundos;
             /*
-             * lê temperaturas, bateria e peso;
-             * decidir se liga ou não o aquecedor;
+             * le temperaturas, bateria e peso;
+             * decidir se liga ou nao o aquecedor;
              * decidir se liga o alerta;
              */
+            
+            pesoBruto = lerPeso();
+            pesoReal = pesoBruto + pesoDiferenca; // vai pra lcd e pro log dps
         }
 
-        // pesagem pós manejo
+        // pesagem pos-manejo
         if(segundos - instanteUltimoManejo >= ESPERA_POS_MANEJO_S){
             // instanteUltimoManejo = segundos;
-            // pesa de novo e calcula quanto foi retirado
+            pesoPosterior = lerPeso();
+            pesoDiferenca += pesoAnterior - pesoPosterior; // o quanto de peso foi perdido defido � retirada do mel
         }
 
         // ligar LCD por 30 segundos
         if(segundos - instanteUltimoBotaoDisplay >= 30){
-            // deliga display se se passaram 30 segundos
+            // desliga display se se passaram 30 segundos
+            
+            PORTD = 0; // o lcd est� no PORTD
         }
 
         SLEEP();    // entra no modo sleep
-        NOP();      // um ciclo de máquina sem fazer nada
+        NOP();      // um ciclo de maquina sem fazer nada
 
-        // limpar flags de interrupção que podem ter acordado o pic
+        // limpar flags de interrupcao que podem ter acordado o pic
         PIR1bits.TMR1IF = 0;
         INTCONbits.INTF = 0;
         INTCONbits.RBIF = 0;

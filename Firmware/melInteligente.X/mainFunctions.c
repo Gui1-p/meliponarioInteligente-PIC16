@@ -1,8 +1,26 @@
 #include <xc.h>
 #include <mainFunctions.h>
+#include <stdio.h> // sprintf
 
-
-
+void atualizarDisplay(int tI, int tE, int peso, int cresc, int manejoDias){
+    char buffer[20];     // variavel para a funcao sprintf
+    
+    sprintf(buffer, "Ti = %d C  Te = %d C", tI, tE);
+    Lcd_Set_Cursor(1,1);
+    Lcd_Write_String(buffer);
+    
+    sprintf(buffer, "Peso: %d kg", peso);
+    Lcd_Set_Cursor(2,1);
+    Lcd_Write_String(buffer);
+    
+    sprintf(buffer, "30d: + %d kg", cresc);
+    Lcd_Set_Cursor(3,1);
+    Lcd_Write_String(buffer);
+    
+    sprintf(buffer, "Manejo: %d dias | Bat %d %%", cresc, manejoDias);
+    Lcd_Set_Cursor(4,1);
+    Lcd_Write_String(buffer);
+}
 
 void inicializarInputAnalogico(void){
     T_INT_TRIS   = 1;
@@ -48,10 +66,10 @@ int lerPeso(void)
     
     int leitura = converter(); 
     
-    return = leitura * PESO_PASSO;
+    return leitura * PESO_PASSO;
 }
 
-int lerBateria()
+int lerBateria(void)
 {
     ADCON0bits.CHS1 = 1; //selecao canal
     ADCON0bits.CHS0 = 0;
