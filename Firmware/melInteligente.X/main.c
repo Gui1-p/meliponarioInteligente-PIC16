@@ -16,12 +16,10 @@
 
 #include <xc.h>
 #include <stdint.h>
-#include <mainFunctions.h>
-#include <config.h>
+#include "mainFunctions.h"
+#include "config.h"
 
 #include "lcd.h"
-
-#define _XTAL_FREQ 4000000 
 
 int segundos = 0;
 int instanteUltimaMedicao = 0;

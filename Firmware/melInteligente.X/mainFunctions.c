@@ -1,5 +1,5 @@
 #include <xc.h>
-#include <mainFunctions.h>
+#include "mainFunctions.h"
 
 
 
@@ -48,11 +48,12 @@ int lerPeso(void)
     
     int leitura = converter(); 
     
-    return = leitura * PESO_PASSO;
+    return leitura * PESO_PASSO;
 }
 
 int lerBateria()
 {
+    ADCON0bits.CHS2 = 0;
     ADCON0bits.CHS1 = 1; //selecao canal
     ADCON0bits.CHS0 = 0;
     

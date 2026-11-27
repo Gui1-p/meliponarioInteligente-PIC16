@@ -10,7 +10,14 @@
 
 
 #include <xc.h>
-#include <config.h>
+#include "config.h"
+
+void inicializarInputAnalogico(void);
+int lerTemperatura(bit sensor);
+int lerPeso(void);
+int lerBateria();
+int converter(void);
+
 
 /*
  funções:

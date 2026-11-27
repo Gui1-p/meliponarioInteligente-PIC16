@@ -11,7 +11,9 @@
   #define ESPERA_POS_MANEJO_S   600UL
   #define SEGUNDOS_POR_DIA      86400UL
 #endif
- 
+
+#define _XTAL_FREQ 4000000 
+
 /* ===================== BOTÕES (entradas digitais) ===================== */
 // Pull-ups internos do PORTB ligados: solto = 1, apertado = 0
 #define TAMPA           PORTBbits.RB0       // Endstop da tampa (INT)
@@ -26,7 +28,7 @@
 #define T_EXT_TRIS      TRISAbits.TRISA1    // RA1/AN1 - LM35 externo
  
 #define PESO_TRIS       TRISAbits.TRISA5    // Balanca
-#define PESO_PASSO      20                  //passo da balança em gramas, considerando balança de 20,5KG
+#define PESO_PASSO      20                  //passo da balança em gramas, considerando balança de 20,5KG    
 
 #define BATERIA_TRIS    TRISAbits.TRISA2    // Tensao da Bateria
 #define BATERIA_PASSO   15                  //passo da bateria, considerando uma bateria de cerca de 15V

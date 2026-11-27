@@ -1,6 +1,13 @@
 #ifndef LCD_H
 #define	LCD_H
 
+  #define RS  LCD_RS
+  #define EN  LCD_EN
+  #define D4  LCD_D4
+  #define D5  LCD_D5
+  #define D6  LCD_D6
+  #define D7  LCD_D7
+
 //LCD Functions Developed by electroSome
 void Lcd_Port(char a)
 {
