@@ -1,2 +1,5 @@
 CLAUDE.md
 *.pdf
+*.png
+Firmware/melInteligente.X/build/
+Firmware/melInteligente.X/dist/
