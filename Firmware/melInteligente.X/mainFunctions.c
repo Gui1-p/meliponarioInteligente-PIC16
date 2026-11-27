@@ -11,7 +11,11 @@ void inicializarInputAnalogico(void){
     BATERIA_TRIS = 1;
     
     ADCON1bits.ADFM  = 1;     // Resultado justificado à direita
-    ADCON1bits.PCFG1 = 1;     // Selecao de pinos
+    
+    ADCON1bits.PCFG3 = 0;     // Selecao de pinos, inicio
+    ADCON1bits.PCFG2 = 0;
+    ADCON1bits.PCFG1 = 1;
+    ADCON1bits.PCFG0 = 0;     //fim da selecao
     
     ADCON0bits.ADCS1 = 0;     // velocidade do oscilador em 4Mhz
     ADCON0bits.ADCS0 = 1;       
@@ -32,7 +36,7 @@ int lerTemperatura(bit sensor){ // 1 = interno e 0 = externo
     
     int leitura = converter();  //leitura recebe a juncao das partes do valor
     
-    return leitura * 49 / 10; //para evitar o estouro do int é usado uma aproximação com perda de 0,27% no lugar da REF / bits a/d
+    return (int)((long)leitura * 49 / 10); //para evitar o estouro do int é usado uma aproximação com perda de 0,27% no lugar da REF / bits a/d
     /*
      * 5000 / 1023 ~~ 5000 / 1000 ~~ 5
     */

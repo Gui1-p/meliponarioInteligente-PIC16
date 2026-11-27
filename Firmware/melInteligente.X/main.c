@@ -21,10 +21,13 @@
 
 #include "lcd.h"
 
-int segundos = 0;
-int instanteUltimaMedicao = 0;
-int instanteUltimoManejo = 0;
-int instanteUltimoBotaoDisplay = 0;
+//int 32 consegue guardar anos equanto o int guarda cerca de 9 a 10 horas
+volatile uint32_t segundos = 0;                  
+uint32_t instanteUltimaMedicao = 0;
+uint32_t instanteUltimoManejo = 0;
+uint32_t instanteUltimoBotaoDisplay = 0;
+
+volatile bit flagTampa = 0;  //Se a tampa for aberta ele deve ir para 1
 
 void __interrupt() relogio(void)
 {
@@ -35,17 +38,20 @@ void __interrupt() relogio(void)
     
     if(INTCONbits.INTF){            // se foi a tampa
         INTCONbits.INTF = 0;        // limpa flag
+        flagTampa = 1;
         instanteUltimoManejo = segundos; // registra o momento do manejo
     }
     
     if(INTCONbits.RBIF){            // se foi o botao do display
+        (void)PORTB; //comando para o hardware nao travar na interrupcao
+        
         INTCONbits.RBIF = 0;        // limpa flag
         instanteUltimoBotaoDisplay = segundos;
     }
 }
 
 void main(void) {
-    char buffer[20];     //variável para a função sprintf
+    char buffer[21];     //variável para a função sprintf, 20 caracteres +  /0
     
     TRISA = 0xFF;           // RA0-RA5 entradas (analógicas)
     TRISB = 0xFF;           // RB0, RB4, RB5 entradas
@@ -86,13 +92,15 @@ void main(void) {
     INTCONbits.RBIF = 0;    // limpa flag
     
     INTCONbits.GIE = 1;     // habilita a interrupção global
-    T1CONbits.ON = 1;       // liga timer 1
+    T1CONbits.TMR1ON = 1;       // liga timer 1
     
     
     Lcd_Init();             //necessário para o LCD iniciar
     Lcd_Clear();            // limpa LCD
     Lcd_Set_Cursor(1,1);    // põe cursor linha 1 coluna 1
      
+    
+    inicializarInputAnalogico(); //configura o necessário para conversor A/D
     while(1){
         // escrever no lcd se o botão foi pressionado
         if(!BOTAO){
