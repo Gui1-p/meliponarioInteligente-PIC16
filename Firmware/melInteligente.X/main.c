@@ -53,6 +53,14 @@ void __interrupt() relogio(void)
 void main(void) {
     char buffer[21];     //variável para a função sprintf, 20 caracteres +  /0
     
+    int tempInterna;
+    int tempExterna;
+    int peso;
+    int pesoAnterior;
+    int cargaBateria;
+    int pesoRetirado;
+            
+    
     TRISA = 0xFF;           // RA0-RA5 entradas (analógicas)
     TRISB = 0xFF;           // RB0, RB4, RB5 entradas
     TRISC = 0b10000001;     // RC0 (T1CKI) e RC7 (RX) entradas, resto saída
@@ -115,17 +123,29 @@ void main(void) {
              * decidir se liga ou não o aquecedor;
              * decidir se liga o alerta;
              */
+            tempInterna = lerTemperatura(1);
+            tempExterna = lerTemperatura(0);
+            peso = lerPeso();
+            cargaBateria = lerBateria();
         }
 
         // pesagem pós manejo
         if(segundos - instanteUltimoManejo >= ESPERA_POS_MANEJO_S){
-            // instanteUltimoManejo = segundos;
+            instanteUltimoManejo = segundos;
             // pesa de novo e calcula quanto foi retirado
+
         }
 
         // ligar LCD por 30 segundos
         if(segundos - instanteUltimoBotaoDisplay >= 30){
             // deliga display se se passaram 30 segundos
+        }
+        
+        if(flagTampa){
+            pesoAnterior = peso; //salva o peso antes do manejo
+            flagTampa = 0;
+            peso = lerPeso();
+            pesoRetirado = pesoAnterior - peso;
         }
 
         SLEEP();    // entra no modo sleep
