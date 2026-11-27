@@ -21,7 +21,7 @@ void inicializarInputAnalogico(void){
     ADCON0bits.ADCS0 = 1;       
 }
 
-int lerTemperatura(bit sensor){ // 1 = interno e 0 = externo
+int lerTemperatura(int sensor){ // 1 = interno e 0 = externo
     ADCON0bits.CHS2 = 0;
     ADCON0bits.CHS1 = 0;
     

@@ -16,6 +16,7 @@
 
 #include <xc.h>
 #include <stdint.h>
+#include <stdio.h>
 #include "mainFunctions.h"
 #include "config.h"
 
@@ -27,7 +28,7 @@ uint32_t instanteUltimaMedicao = 0;
 uint32_t instanteUltimoManejo = 0;
 uint32_t instanteUltimoBotaoDisplay = 0;
 
-volatile bit flagTampa = 0;  //Se a tampa for aberta ele deve ir para 1
+volatile __bit flagTampa = 0;  //Se a tampa for aberta ele deve ir para 1
 
 void __interrupt() relogio(void)
 {
@@ -50,8 +51,27 @@ void __interrupt() relogio(void)
     }
 }
 
+void atualizarDisplay(int tempInt, int tempExt, int peso, int pesoRet, int bat, uint32_t dias){
+   char buffer[21];     //variável para a função sprintf, 20 caracteres +  /0
+
+    Lcd_Set_Cursor(1, 1);
+    sprintf(buffer, "Ti:%d.%dC Te:%d.%dC", tempInt/10, tempInt%10, tempExt/10, tempExt%10);
+    Lcd_Write_String(buffer);
+
+    Lcd_Set_Cursor(2, 1);
+    sprintf(buffer, "Peso: %d.%02d kg", peso/1000, (peso%1000)/10);
+    Lcd_Write_String(buffer);
+
+    Lcd_Set_Cursor(3, 1);
+    sprintf(buffer, "Retirado: %d.%02d kg", pesoRet/1000, (pesoRet%1000)/10);
+    Lcd_Write_String(buffer);
+
+    Lcd_Set_Cursor(4, 1);
+    sprintf(buffer, "Manejo:%ud Bat:%d.%dV", (unsigned int)dias, bat/1000, (bat%1000)/100);
+    Lcd_Write_String(buffer);
+}
+
 void main(void) {
-    char buffer[21];     //variável para a função sprintf, 20 caracteres +  /0
     
     int tempInterna;
     int tempExterna;
@@ -59,6 +79,8 @@ void main(void) {
     int pesoAnterior;
     int cargaBateria;
     int pesoRetirado;
+    
+    int displayLigado = 0;
             
     
     TRISA = 0xFF;           // RA0-RA5 entradas (analógicas)
@@ -71,7 +93,7 @@ void main(void) {
     PORTD = 0;
     PORTE = 0;
     
-    OPTION_REGbits.RBPU = 0; // ativa pull-up
+    OPTION_REGbits.nRBPU = 0; // ativa pull-up
     OPTION_REGbits.PSA = 1; // prescaler do WDT
     /*
      configurar prescaler do watchdog timer
@@ -106,16 +128,25 @@ void main(void) {
     Lcd_Init();             //necessário para o LCD iniciar
     Lcd_Clear();            // limpa LCD
     Lcd_Set_Cursor(1,1);    // põe cursor linha 1 coluna 1
-     
     
     inicializarInputAnalogico(); //configura o necessário para conversor A/D
     while(1){
         // escrever no lcd se o botão foi pressionado
-        if(!BOTAO){
+        if(!BOTAO && !displayLigado){
+            EN_LCD = 1;
+            Lcd_Init();           // re-inicializa se estava desligado
+            displayLigado = 1;
             
+            atualizarDisplay(tempInterna, tempExterna, peso, pesoRetirado,
+                   cargaBateria, (segundos - instanteUltimoManejo) / SEGUNDOS_POR_DIA);
         }
         
         // medição
+        if(flagTampa){
+            pesoAnterior = peso; //salva o peso antes do manejo
+            flagTampa = 0;
+        }
+        
         if(segundos - instanteUltimaMedicao >= INTERVALO_MEDICAO_S){
             instanteUltimaMedicao = segundos;
             /*
@@ -127,27 +158,49 @@ void main(void) {
             tempExterna = lerTemperatura(0);
             peso = lerPeso();
             cargaBateria = lerBateria();
+            
+            if(cargaBateria < 11800){
+                AQUECEDOR = 0;
+                ALERTA = 1;
+            }
+            else if(tempInterna > 340){
+                AQUECEDOR = 0;
+                ALERTA = 1;
+            }
+            else if(tempInterna < 290 && cargaBateria >= 12400){
+                AQUECEDOR = 1;
+                ALERTA = 0;
+            }
+            else if(tempInterna < 280){  // bateria media mas situacao critica
+                AQUECEDOR = 1;
+                ALERTA = 0;
+            }
+            else if(tempInterna > 310){  // histerese
+                AQUECEDOR = 0;
+                ALERTA = 0;
+            }
+            else{
+                AQUECEDOR = 0;
+                ALERTA = 0;
+            }
         }
 
         // pesagem pós manejo
-        if(segundos - instanteUltimoManejo >= ESPERA_POS_MANEJO_S){
-            instanteUltimoManejo = segundos;
-            // pesa de novo e calcula quanto foi retirado
-
+        if(pesoAnterior > 0 && segundos - instanteUltimoManejo >= ESPERA_POS_MANEJO_S){
+            pesoRetirado = pesoAnterior - peso;
+            pesoAnterior = 0;  // trava so dispara de novo quando abrir a tampa
         }
 
         // ligar LCD por 30 segundos
         if(segundos - instanteUltimoBotaoDisplay >= 30){
-            // deliga display se se passaram 30 segundos
+            if(displayLigado){
+                Lcd_Clear();
+                EN_LCD = 0;
+                displayLigado = 0;
+            }
+
         }
         
-        if(flagTampa){
-            pesoAnterior = peso; //salva o peso antes do manejo
-            flagTampa = 0;
-            peso = lerPeso();
-            pesoRetirado = pesoAnterior - peso;
-        }
-
         SLEEP();    // entra no modo sleep
         NOP();      // um ciclo de máquina sem fazer nada
 

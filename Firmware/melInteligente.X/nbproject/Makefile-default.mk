@@ -57,17 +57,17 @@ OBJECTDIR=build/${CND_CONF}/${IMAGE_TYPE}
 DISTDIR=dist/${CND_CONF}/${IMAGE_TYPE}
 
 # Source Files Quoted if spaced
-SOURCEFILES_QUOTED_IF_SPACED=main.c mainFunctions.c config.h mainFunctions.h lcd.h
+SOURCEFILES_QUOTED_IF_SPACED=main.c mainFunctions.c
 
 # Object Files Quoted if spaced
-OBJECTFILES_QUOTED_IF_SPACED=${OBJECTDIR}/main.p1 ${OBJECTDIR}/mainFunctions.p1 ${OBJECTDIR}/config.o ${OBJECTDIR}/mainFunctions.o ${OBJECTDIR}/lcd.o
-POSSIBLE_DEPFILES=${OBJECTDIR}/main.p1.d ${OBJECTDIR}/mainFunctions.p1.d ${OBJECTDIR}/config.o.d ${OBJECTDIR}/mainFunctions.o.d ${OBJECTDIR}/lcd.o.d
+OBJECTFILES_QUOTED_IF_SPACED=${OBJECTDIR}/main.p1 ${OBJECTDIR}/mainFunctions.p1
+POSSIBLE_DEPFILES=${OBJECTDIR}/main.p1.d ${OBJECTDIR}/mainFunctions.p1.d
 
 # Object Files
-OBJECTFILES=${OBJECTDIR}/main.p1 ${OBJECTDIR}/mainFunctions.p1 ${OBJECTDIR}/config.o ${OBJECTDIR}/mainFunctions.o ${OBJECTDIR}/lcd.o
+OBJECTFILES=${OBJECTDIR}/main.p1 ${OBJECTDIR}/mainFunctions.p1
 
 # Source Files
-SOURCEFILES=main.c mainFunctions.c config.h mainFunctions.h lcd.h
+SOURCEFILES=main.c mainFunctions.c
 
 
 

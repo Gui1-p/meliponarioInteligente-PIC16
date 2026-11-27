@@ -13,7 +13,7 @@
 #include "config.h"
 
 void inicializarInputAnalogico(void);
-int lerTemperatura(bit sensor);
+int lerTemperatura(int sensor);
 int lerPeso(void);
 int lerBateria();
 int converter(void);
