@@ -41,12 +41,12 @@
 #define ALERTA          PORTEbits.RE2
  
 // LCD (HD44780, 4 bits, RW no GND)
-#define LCD_RS          PORTDbits.RD0
-#define LCD_EN          PORTDbits.RD1
-#define LCD_D4          PORTDbits.RD4
-#define LCD_D5          PORTDbits.RD5
-#define LCD_D6          PORTDbits.RD6
-#define LCD_D7          PORTDbits.RD7
+#define RS          PORTDbits.RD0
+#define EN          PORTDbits.RD1
+#define D4          PORTDbits.RD4
+#define D5          PORTDbits.RD5
+#define D6          PORTDbits.RD6
+#define D7          PORTDbits.RD7
  
 #define LCD_COLUNAS     20
 #define LCD_LINHAS      4

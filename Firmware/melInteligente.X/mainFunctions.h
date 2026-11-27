@@ -1,6 +1,6 @@
 /*
  * File:   mainFunctions.c
- * Author: Ísis Valois Sampaio e Guilherme Paiva Peres
+ * Author: ï¿½sis Valois Sampaio e Guilherme Paiva Peres
  *
  * Created on 12 de Novembro de 2026, 19:43
  */
@@ -15,13 +15,13 @@
 void inicializarInputAnalogico(void);
 int lerTemperatura(int sensor);
 int lerPeso(void);
-int lerBateria();
+int lerBateria(void);
 int converter(void);
 
 
 /*
- funções:
- *      - leitura da balança
+ funï¿½ï¿½es:
+ *      - leitura da balanï¿½a
  *      - temperatura interna
  *      - temperatura externa
  *      - logs
