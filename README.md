@@ -124,6 +124,8 @@ Lógica por faixas em cascata:
 
 ## Pendente
 
+- **Inicializar as variáveis locais do `main` em 0** — `tempInterna`, `tempExterna`, `peso`, `pesoAnterior`, `cargaBateria` e `pesoRetirado` estão declaradas sem valor inicial. No boot pegam lixo de memória. Consequência prática: o "Retirado" pode aparecer com valor fantasma (ex: "Retirado: 23.45 kg") antes de qualquer manejo real, e se `pesoAnterior` vier como lixo positivo, 30 s após o boot a condição `pesoAnterior > 0 && segundos - instanteUltimoManejo >= 30` dispara espontaneamente. Corrigir com `int tempInterna = 0;` etc.
+- **Proteger `sprintf` da linha "Retirado" contra `pesoRetirado` negativo** — se durante o manejo o peso aumentar (poeira, abelha, etc.), `pesoRetirado = pesoAnterior - peso` fica negativo e o `sprintf("%d.%02d", -200/1000, (-200%1000)/10)` produz `"0.-20 kg"`. Adicionar `if(pesoRet < 0) pesoRet = 0;` antes do sprintf da linha 3 em `atualizarDisplay()`.
 - **Ciclo do alerta (30 s ligado / 60 s desligado)** — por enquanto o alerta liga e fica ligado enquanto a falha existir, sem ciclo
 - **Buffer circular de crescimento** — a linha "Retirado" ocupa o lugar que originalmente seria "Cresc: +0.42 kg"; implementar o vetor circular de pesos para calcular o crescimento biológico
 - **LEDs de aquecedor e alerta não respondem na simulação** — a lógica no firmware está correta (as condições disparam), mas no esquema do Proteus os LEDs de `AQUECEDOR` (RC2) e `ALERTA` (RE2) não acendem mesmo quando o pino do PIC está em nível alto. Pode ser falta de resistor em série (o `AQUECEDOR` parece estar sem resistor) ou polaridade invertida. Validar as conexões no esquema.
