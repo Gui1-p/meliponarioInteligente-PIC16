@@ -124,15 +124,16 @@ Lógica por faixas em cascata:
 
 ## Pendente
 
-- **`CLRWDT()` no laço principal** — o WDT está habilitado mas não é alimentado; pode causar resets em operações longas (sprintf, LCD init)
 - **Ciclo do alerta (30 s ligado / 60 s desligado)** — por enquanto o alerta liga e fica ligado enquanto a falha existir, sem ciclo
 - **Buffer circular de crescimento** — a linha "Retirado" ocupa o lugar que originalmente seria "Cresc: +0.42 kg"; implementar o vetor circular de pesos para calcular o crescimento biológico
-- **Ordem no laço: `if(flagTampa)` antes do bloco de medição** — hoje a ordem está correta no commit atual, mas depende do fluxo de execução; validar no Proteus com um evento de tampa real
+- **LEDs de aquecedor e alerta não respondem na simulação** — a lógica no firmware está correta (as condições disparam), mas no esquema do Proteus os LEDs de `AQUECEDOR` (RC2) e `ALERTA` (RE2) não acendem mesmo quando o pino do PIC está em nível alto. Pode ser falta de resistor em série (o `AQUECEDOR` parece estar sem resistor) ou polaridade invertida. Validar as conexões no esquema.
+- **Validar no Proteus com evento real de tampa** — o fluxo com `flagTampa` → `pesoAnterior` → pesagem pós-manejo ainda não foi testado com o `ENDS_TAMPA` sendo acionado durante a simulação
 
 ## Problemas conhecidos
 
 - **Stack depth warning** — o XC8 estima profundidade 9, acima do limite de 8 do PIC16F877A. Causado pelo `sprintf`. Pode causar reset em caso raro de interrupção ocorrer no ponto mais profundo da cadeia.
-- **Ajuste dos potenciômetros no Proteus** — bateria e balança precisam do cursor em posição não-zero; o terminal superior deve estar em +5V e o inferior em GND (ou vice-versa).
+- **Potenciômetros no Proteus** — o `POT-LIN` básico tem incremento de clique minúsculo (variação de ~40 µV por clique no wiper). Usar `POT-HG` ou ajustar a `Position` diretamente nas propriedades do pot. Alimentação: terminal superior em +5V, inferior em GND (o Proteus exige essa ordem na simulação).
+- **`#include <stdio.h>` ocupa flash** — o `sprintf` do XC8 é pesado; se a flash apertar, substituir por conversão manual.
 
 ## Requisitos do trabalho atendidos
 
