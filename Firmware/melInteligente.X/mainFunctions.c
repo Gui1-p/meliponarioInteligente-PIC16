@@ -1,8 +1,25 @@
 #include <xc.h>
 #include "mainFunctions.h"
 
+void atualizarDisplay(int tempInt, int tempExt, int peso, int pesoRet, int bat, uint32_t dias){
+   char buffer[21];     //variavel para a funco sprintf, 20 caracteres +  /0
 
+    Lcd_Set_Cursor(1, 1);
+    sprintf(buffer, "Ti:%d.%dC Te:%d.%dC", tempInt/10, tempInt%10, tempExt/10, tempExt%10);
+    Lcd_Write_String(buffer);
 
+    Lcd_Set_Cursor(2, 1);
+    sprintf(buffer, "Peso: %d.%02d kg", peso/1000, (peso%1000)/10);
+    Lcd_Write_String(buffer);
+
+    Lcd_Set_Cursor(3, 1);
+    sprintf(buffer, "Retirado: %d.%02d kg", pesoRet/1000, (pesoRet%1000)/10);
+    Lcd_Write_String(buffer);
+
+    Lcd_Set_Cursor(4, 1);
+    sprintf(buffer, "Manejo:%ud Bat:%d.%dV", (unsigned int)dias, bat/1000, (bat%1000)/100);
+    Lcd_Write_String(buffer);
+}
 
 void inicializarInputAnalogico(void){
     T_INT_TRIS   = 1;
