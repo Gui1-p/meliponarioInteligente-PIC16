@@ -1,6 +1,6 @@
 /*
  * File:   mainFunctions.c
- * Author: �sis Valois Sampaio e Guilherme Paiva Peres
+ * Author: Isis Valois Sampaio e Guilherme Paiva Peres
  *
  * Created on 12 de Novembro de 2026, 19:43
  */
@@ -10,22 +10,24 @@
 
 
 #include <xc.h>
+#include <stdint.h>     // uint32_t usado no prototipo de atualizarDisplay
 #include "config.h"
 
+void atualizarDisplay(int tempInt, int tempExt, int peso, int pesoRet, int bat, uint32_t dias);
 void inicializarInputAnalogico(void);
 int lerTemperatura(int sensor);
 int lerPeso(void);
 int lerBateria(void);
 int converter(void);
 
-
 /*
- fun��es:
- *      - leitura da balan�a
+ funcoes:
+ *      - leitura da balanca
  *      - temperatura interna
  *      - temperatura externa
  *      - logs
  *      - ajustes de temperatura
  *      - leitura da bateria
  */
+
 #endif

@@ -53,12 +53,12 @@ void __interrupt() relogio(void)
 
 void main(void) {
     
-    int tempInterna;
-    int tempExterna;
-    int peso;
-    int pesoAnterior;
-    int cargaBateria;
-    int pesoRetirado;
+    int tempInterna = 0;
+    int tempExterna = 0;
+    int peso = 0;
+    int pesoAnterior = 0;
+    int cargaBateria = 0;
+    int pesoRetirado = 0;
     
     int displayLigado = 0;
             
@@ -108,13 +108,14 @@ void main(void) {
     Lcd_Set_Cursor(1,1);    // poe cursor linha 1 coluna 1
     
     inicializarInputAnalogico(); //configura o necessario para conversor A/D
+    
     while(1){
         CLRWDT();
 
         // escrever no lcd se o botao foi pressionado
         if(!BOTAO && !displayLigado){
             EN_LCD = 1;
-            Lcd_Init();           // re-inicializa se estava desligado
+            Lcd_Init();           // reinicializa se estava desligado
             displayLigado = 1;
             
             atualizarDisplay(tempInterna, tempExterna, peso, pesoRetirado,

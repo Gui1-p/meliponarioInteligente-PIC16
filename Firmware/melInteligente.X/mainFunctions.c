@@ -1,8 +1,10 @@
 #include <xc.h>
+#include <stdio.h>          // sprintf
 #include "mainFunctions.h"
+#include "lcd.h"            // Lcd_Set_Cursor, Lcd_Write_String
 
 void atualizarDisplay(int tempInt, int tempExt, int peso, int pesoRet, int bat, uint32_t dias){
-   char buffer[21];     //variavel para a funco sprintf, 20 caracteres +  /0
+   char buffer[21];     //variavel para a funcao sprintf, 20 caracteres +  /0
 
     Lcd_Set_Cursor(1, 1);
     sprintf(buffer, "Ti:%d.%dC Te:%d.%dC", tempInt/10, tempInt%10, tempExt/10, tempExt%10);
@@ -27,7 +29,7 @@ void inicializarInputAnalogico(void){
     PESO_TRIS    = 1; 
     BATERIA_TRIS = 1;
     
-    ADCON1bits.ADFM  = 1;     // Resultado justificado � direita
+    ADCON1bits.ADFM  = 1;     // Resultado justificado a direita
     
     ADCON1bits.PCFG3 = 0;     // Selecao de pinos, inicio
     ADCON1bits.PCFG2 = 0;
@@ -42,10 +44,10 @@ int lerTemperatura(int sensor){ // 1 = interno e 0 = externo
     ADCON0bits.CHS2 = 0;
     ADCON0bits.CHS1 = 0;
     
-    if(sensor){ // l� o canal de temperatura interna no RA0/AN0
+    if(sensor){ // le o canal de temperatura interna no RA0/AN0
         ADCON0bits.CHS0 = 0;
     } 
-    else{ // l� o canal de temperatura externa no RA1/AN1
+    else{ // le o canal de temperatura externa no RA1/AN1
         ADCON0bits.CHS0 = 1;       // canal 1 (001) = externa            
     }
     
@@ -53,7 +55,7 @@ int lerTemperatura(int sensor){ // 1 = interno e 0 = externo
     
     int leitura = converter();  //leitura recebe a juncao das partes do valor
     
-    return (int)((long)leitura * 49 / 10); //para evitar o estouro do int � usado uma aproxima��o com perda de 0,27% no lugar da REF / bits a/d
+    return (int)((long)leitura * 49 / 10); //para evitar o estouro do int eh usado uma aproximacao com perda de 0,27% no lugar da REF / bits a/d
     /*
      * 5000 / 1023 ~~ 5000 / 1000 ~~ 5
     */
@@ -88,9 +90,8 @@ int lerBateria(void)
 int converter(void)
 {
     __delay_us(100);
-    ADCON0bits.GO_nDONE = 1; //come�a a convers�o
+    ADCON0bits.GO_nDONE = 1; //comecaa a conversao
     while(ADCON0bits.GO_nDONE); //espera 
     
     return (ADRESH << 8) | ADRESL;
 }
-    
