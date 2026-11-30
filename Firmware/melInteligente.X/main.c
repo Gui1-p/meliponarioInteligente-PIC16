@@ -53,6 +53,8 @@ void __interrupt() relogio(void)
 
 void main(void) {
     
+    // Tudo comeca em 0: NAO ler o A/D aqui, porque o conversor
+    // so eh configurado em inicializarInputAnalogico(), mais abaixo.
     int tempInterna = 0;
     int tempExterna = 0;
     int peso = 0;
@@ -61,6 +63,7 @@ void main(void) {
     int pesoRetirado = 0;
     
     int displayLigado = 0;
+    int primeiraMedicao = 1;    // forca uma medicao logo no boot (sem esperar o intervalo)
             
     
     TRISA = 0xFF;           // RA0-RA5 entradas (analogicas)
@@ -107,7 +110,7 @@ void main(void) {
     Lcd_Clear();            // limpa LCD
     Lcd_Set_Cursor(1,1);    // poe cursor linha 1 coluna 1
     
-    inicializarInputAnalogico(); //configura o necessario para conversor A/D
+    inicializarInputAnalogico(); //configura o necessario para conversor A/D (antes de qualquer leitura!)
     
     while(1){
         CLRWDT();
@@ -117,6 +120,8 @@ void main(void) {
             EN_LCD = 1;
             Lcd_Init();           // reinicializa se estava desligado
             displayLigado = 1;
+            
+            if(pesoRetirado < 0) pesoRetirado = 0;
             
             atualizarDisplay(tempInterna, tempExterna, peso, pesoRetirado,
                    cargaBateria, (segundos - instanteUltimoManejo) / SEGUNDOS_POR_DIA);
@@ -128,7 +133,8 @@ void main(void) {
             flagTampa = 0;
         }
         
-        if(segundos - instanteUltimaMedicao >= INTERVALO_MEDICAO_S){
+        if(primeiraMedicao || segundos - instanteUltimaMedicao >= INTERVALO_MEDICAO_S){
+            primeiraMedicao = 0;
             instanteUltimaMedicao = segundos;
             /*
              * le temperaturas, bateria e peso;
