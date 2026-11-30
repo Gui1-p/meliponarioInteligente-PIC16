@@ -111,6 +111,7 @@ void main(void) {
     Lcd_Set_Cursor(1,1);    // poe cursor linha 1 coluna 1
     
     inicializarInputAnalogico(); //configura o necessario para conversor A/D (antes de qualquer leitura!)
+    __delay_ms(500);    // deixa os sensores estabilizarem antes da primeira medicao
     
     while(1){
         CLRWDT();
