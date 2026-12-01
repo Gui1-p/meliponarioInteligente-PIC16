@@ -170,10 +170,6 @@ Lógica por faixas em cascata:
 - Após 30 s, `Lcd_Clear()` é chamado e `EN_LCD` é desligado
 - Flag `displayLigado` evita re-inicialização do LCD a cada volta do laço
 
-## Pendente
-- **Buffer circular de crescimento** — a linha "Retirado" ocupa o lugar que originalmente seria "Cresc: +0.42 kg"; implementar o vetor circular de pesos para calcular o crescimento biológico
-- **Validar no Proteus com evento real de tampa** — o fluxo com `flagTampa` → `pesoAnterior` → pesagem pós-manejo ainda não foi testado com o `ENDS_TAMPA` sendo acionado durante a simulação
-
 ## Problemas conhecidos
 
 - **Stack depth warning** — o XC8 estima profundidade 9, acima do limite de 8 do PIC16F877A. Causado pelo `sprintf`. Pode causar reset em caso raro de interrupção ocorrer no ponto mais profundo da cadeia.
