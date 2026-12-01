@@ -171,18 +171,13 @@ Lógica por faixas em cascata:
 - Flag `displayLigado` evita re-inicialização do LCD a cada volta do laço
 
 ## Pendente
-
-- **Inicializar as variáveis locais do `main` em 0** — `tempInterna`, `tempExterna`, `peso`, `pesoAnterior`, `cargaBateria` e `pesoRetirado` estão declaradas sem valor inicial. No boot pegam lixo de memória. Consequência prática: o "Retirado" pode aparecer com valor fantasma (ex: "Retirado: 23.45 kg") antes de qualquer manejo real, e se `pesoAnterior` vier como lixo positivo, 30 s após o boot a condição `pesoAnterior > 0 && segundos - instanteUltimoManejo >= 30` dispara espontaneamente. Corrigir com `int tempInterna = 0;` etc.
-- **Proteger `sprintf` da linha "Retirado" contra `pesoRetirado` negativo** — se durante o manejo o peso aumentar (poeira, abelha, etc.), `pesoRetirado = pesoAnterior - peso` fica negativo e o `sprintf("%d.%02d", -200/1000, (-200%1000)/10)` produz `"0.-20 kg"`. Adicionar `if(pesoRet < 0) pesoRet = 0;` antes do sprintf da linha 3 em `atualizarDisplay()`.
-- **Ciclo do alerta (30 s ligado / 60 s desligado)** — por enquanto o alerta liga e fica ligado enquanto a falha existir, sem ciclo
 - **Buffer circular de crescimento** — a linha "Retirado" ocupa o lugar que originalmente seria "Cresc: +0.42 kg"; implementar o vetor circular de pesos para calcular o crescimento biológico
-- **LED do aquecedor não responde na simulação** — a lógica no firmware está correta (as condições disparam), mas no esquema do Proteus o LED de `AQUECEDOR` (RC2) não acende mesmo quando o pino do PIC está em nível alto. Pode ser falta de resistor em série (o `AQUECEDOR` parece estar sem resistor) ou polaridade invertida. Validar as conexões no esquema. O alerta (RE2) já foi corrigido, ver [Circuito de alerta](#circuito-de-alerta-re2).
 - **Validar no Proteus com evento real de tampa** — o fluxo com `flagTampa` → `pesoAnterior` → pesagem pós-manejo ainda não foi testado com o `ENDS_TAMPA` sendo acionado durante a simulação
 
 ## Problemas conhecidos
 
 - **Stack depth warning** — o XC8 estima profundidade 9, acima do limite de 8 do PIC16F877A. Causado pelo `sprintf`. Pode causar reset em caso raro de interrupção ocorrer no ponto mais profundo da cadeia.
-- **Potenciômetros no Proteus** — o `POT-LIN` básico tem incremento de clique minúsculo (variação de ~40 µV por clique no wiper). Usar `POT-HG` ou ajustar a `Position` diretamente nas propriedades do pot. Alimentação: terminal superior em +5V, inferior em GND (o Proteus exige essa ordem na simulação).
+
 - **`#include <stdio.h>` ocupa flash** — o `sprintf` do XC8 é pesado; se a flash apertar, substituir por conversão manual.
 
 ## Requisitos do trabalho atendidos
