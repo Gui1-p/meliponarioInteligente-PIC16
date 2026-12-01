@@ -14,7 +14,7 @@
 
 #define _XTAL_FREQ 4000000 
 
-/* ===================== BOTÕES (entradas digitais) ===================== */
+// BOTÕES (entradas digitais)
 // Pull-ups internos do PORTB ligados: solto = 1, apertado = 0
 #define TAMPA           PORTBbits.RB0       // Endstop da tampa (INT)
 #define TAMPA_TRIS      TRISBbits.TRISB0
@@ -23,7 +23,7 @@
 #define BTN_TESTE_WDT   PORTBbits.RB5       // Só para demonstração
 #define BTN_TESTE_TRIS  TRISBbits.TRISB5
  
-/* ===================== ENTRADAS ANALOGICAS (LM35, analógicas) ===================== */
+// ENTRADAS ANALOGICAS (LM35, analógicas)
 #define T_INT_TRIS      TRISAbits.TRISA0    // RA0/AN0 - LM35 interno
 #define T_EXT_TRIS      TRISAbits.TRISA1    // RA1/AN1 - LM35 externo
  
@@ -32,7 +32,6 @@
 
 #define BATERIA_TRIS    TRISAbits.TRISA2    // Tensao da Bateria
 #define BATERIA_PASSO   15                  //passo da bateria, considerando uma bateria de cerca de 15V
-
 
 // Saídas
 #define AQUECEDOR       PORTCbits.RC2

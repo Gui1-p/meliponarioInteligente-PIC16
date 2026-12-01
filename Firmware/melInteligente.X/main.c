@@ -199,6 +199,11 @@ void main(void) {
 
         }
         
+        // botao para testar WDT
+        if (!BTN_TESTE_WDT) {   // botão de teste: trava sem CLRWDT
+            while (1);
+        }
+        
         SLEEP();    // entra no modo sleep
         NOP();      // um ciclo de maquina sem fazer nada
 
