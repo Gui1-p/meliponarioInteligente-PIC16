@@ -14,6 +14,7 @@ Simulação em Proteus 8 (sem montagem física).
 - Microcontrolador: **PIC16F877A** (4 MHz, cristal com capacitores de 33 pF)
 - Clock externo para Timer1: **32768 Hz** em T1CKI/RC0 (fonte DCLOCK do Proteus)
 - Display **LCD 20x4** (LM044L / HD44780) em modo 4 bits
+- Alerta sonoro: **buzzer** de 5 V acionado por transistor NPN **BC337** (ver [Circuito de alerta](#circuito-de-alerta-re2))
 - Sensores:
   - 2x **LM35** (temperatura interna e externa)
   - Potenciômetro simulando a bateria (0–15 V)
@@ -34,10 +35,57 @@ Simulação em Proteus 8 (sem montagem física).
 | RC2 | Aquecedor | saída (LED) |
 | RE0 | Enable sensores | saída (LED) |
 | RE1 | Enable LCD | saída (LED) |
-| RE2 | Alerta | saída (LED + buzzer) |
+| RE2 | Alerta | saída (LED com R3 de 220 Ω + base do BC337 com R2 de 1 kΩ) |
 | RD0, RD1 | LCD RS, E | saída |
 | RD4–RD7 | LCD D4–D7 | saída |
 | MCLR | Pull-up 10k + botão de reset | — |
+
+### Circuito de alerta (RE2)
+
+O pino RE2 comanda dois ramos em paralelo, cada um com seu resistor:
+
+- **LED de alerta:** RE2 → R3 (220 Ω) → LED → GND
+- **Buzzer:** RE2 → R2 (1 kΩ) → base do **Q1 (BC337)**. O buzzer fica entre +5 V e o coletor, e o emissor vai ao GND.
+
+| Componente | Valor |
+|---|---|
+| R3 (LED) | 220 Ω |
+| R2 (base do Q1) | 1 kΩ |
+| Q1 | BC337 (NPN) |
+| LED ALERTA | Forward Voltage 2,2 V, Full drive current 10 mA |
+| BUZ_ALERTA | Operating Voltage 5 V, **Load Resistance 150 Ω**, 500 Hz |
+
+#### Por que o buzzer não é ligado direto no pino
+
+Na versão inicial, o buzzer (modelo de 12 Ω) e o LED (R de 330 Ω) eram alimentados diretamente pelo RE2. Cada pino do PIC16F877A fornece no máximo cerca de 25 mA, e a corrente pedida era muito maior:
+
+$$I_{buzzer} = \frac{5}{12} \approx 417\ \text{mA} \qquad I_{LED} = \frac{5 - 2{,}2}{330} \approx 8{,}5\ \text{mA}$$
+
+Ou seja, cerca de 425 mA no total. Numa montagem real o pino seria danificado, por isso o buzzer passou a ser acionado pelo transistor.
+
+#### Dimensionamento
+
+Corrente de base (resistor de 1 kΩ, V<sub>BE</sub> ≈ 0,7 V):
+
+$$I_B = \frac{5 - 0{,}7}{1000} \approx 4{,}3\ \text{mA}$$
+
+Corrente do LED com R3 = 220 Ω:
+
+$$I_{LED} = \frac{5 - 2{,}2}{220} \approx 12{,}7\ \text{mA}$$
+
+Corrente total no pino, dentro do limite de 25 mA:
+
+$$I_{pino} = I_{LED} + I_B \approx 12{,}7 + 4{,}3 = 17\ \text{mA}$$
+
+Corrente de coletor com a carga do buzzer ajustada para 150 Ω:
+
+$$I_C = \frac{5}{150} \approx 33\ \text{mA} \qquad \frac{I_C}{I_B} = \frac{33}{4{,}3} \approx 7{,}7 < 10$$
+
+Como a relação I<sub>C</sub>/I<sub>B</sub> fica abaixo de 10, o transistor satura e o buzzer recebe praticamente os 5 V.
+
+#### Por que a carga do modelo foi alterada de 12 Ω para 150 Ω
+
+Com 12 Ω o buzzer pediria cerca de 417 mA, e com apenas 4,3 mA de corrente de base o BC337 não satura. A tensão sobre o buzzer fica abaixo dos 5 V de operação e o modelo do Proteus não toca. Os 150 Ω se aproximam de um buzzer ativo real (algumas dezenas de mA) e resolvem a saturação sem mudar o resistor de base.
 
 ## Estrutura do repositório
 
@@ -128,7 +176,7 @@ Lógica por faixas em cascata:
 - **Proteger `sprintf` da linha "Retirado" contra `pesoRetirado` negativo** — se durante o manejo o peso aumentar (poeira, abelha, etc.), `pesoRetirado = pesoAnterior - peso` fica negativo e o `sprintf("%d.%02d", -200/1000, (-200%1000)/10)` produz `"0.-20 kg"`. Adicionar `if(pesoRet < 0) pesoRet = 0;` antes do sprintf da linha 3 em `atualizarDisplay()`.
 - **Ciclo do alerta (30 s ligado / 60 s desligado)** — por enquanto o alerta liga e fica ligado enquanto a falha existir, sem ciclo
 - **Buffer circular de crescimento** — a linha "Retirado" ocupa o lugar que originalmente seria "Cresc: +0.42 kg"; implementar o vetor circular de pesos para calcular o crescimento biológico
-- **LEDs de aquecedor e alerta não respondem na simulação** — a lógica no firmware está correta (as condições disparam), mas no esquema do Proteus os LEDs de `AQUECEDOR` (RC2) e `ALERTA` (RE2) não acendem mesmo quando o pino do PIC está em nível alto. Pode ser falta de resistor em série (o `AQUECEDOR` parece estar sem resistor) ou polaridade invertida. Validar as conexões no esquema.
+- **LED do aquecedor não responde na simulação** — a lógica no firmware está correta (as condições disparam), mas no esquema do Proteus o LED de `AQUECEDOR` (RC2) não acende mesmo quando o pino do PIC está em nível alto. Pode ser falta de resistor em série (o `AQUECEDOR` parece estar sem resistor) ou polaridade invertida. Validar as conexões no esquema. O alerta (RE2) já foi corrigido, ver [Circuito de alerta](#circuito-de-alerta-re2).
 - **Validar no Proteus com evento real de tampa** — o fluxo com `flagTampa` → `pesoAnterior` → pesagem pós-manejo ainda não foi testado com o `ENDS_TAMPA` sendo acionado durante a simulação
 
 ## Problemas conhecidos
@@ -143,7 +191,7 @@ Lógica por faixas em cascata:
 |---|-----------|-----------------|
 | 1 | ≥ 4 entradas | 7 entradas (2 LM35, bateria, balança, tampa, botão display, botão WDT) |
 | 2 | ≥ 1 analógica | 4 entradas analógicas (AN0, AN1, AN2, AN4) |
-| 3 | ≥ 4 saídas | Aquecedor, EN sensores, EN LCD, alerta + pinos do LCD |
+| 3 | ≥ 4 saídas | Aquecedor, EN sensores, EN LCD, alerta (LED + buzzer acionado por BC337) + pinos do LCD |
 | 4 | Watchdog | `#pragma config WDTE = ON` |
 | 5 | Timer | Timer1 em modo assíncrono com clock externo |
 | 6 | LCD | LCD 20x4 em modo 4 bits |
