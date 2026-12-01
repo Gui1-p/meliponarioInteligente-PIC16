@@ -149,11 +149,21 @@ void main(void) {
             
             if(cargaBateria < 11800){
                 AQUECEDOR = 0;
-                ALERTA = 1;
+                while(cargaBateria < 11800){
+                    ALERTA = 1;
+                    __delay_ms(300);
+                    ALERTA = 0;
+                    __delay_ms(600);
+                }
             }
             else if(tempInterna > 340){
                 AQUECEDOR = 0;
-                ALERTA = 1;
+                while(tempInterna > 340){
+                    ALERTA = 1;
+                    __delay_ms(300);
+                    ALERTA = 0;
+                    __delay_ms(600);
+                }
             }
             else if(tempInterna < 290 && cargaBateria >= 12400){
                 AQUECEDOR = 1;
