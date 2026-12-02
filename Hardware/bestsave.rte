@@ -1,0 +1,448 @@
+ (routes 
+  (resolution mm 100000)
+  (parser
+  )
+  (parser
+  )
+  (structure_out
+   (layer TOP (type signal)
+   )
+   (layer I1 (type signal)
+   )
+   (layer I2 (type signal)
+   )
+   (layer I3 (type signal)
+   )
+   (layer I4 (type signal)
+   )
+   (layer I5 (type signal)
+   )
+   (layer I6 (type signal)
+   )
+   (layer I7 (type signal)
+   )
+   (layer I8 (type signal)
+   )
+   (layer I9 (type signal)
+   )
+   (layer I10 (type signal)
+   )
+   (layer I11 (type signal)
+   )
+   (layer I12 (type signal)
+   )
+   (layer I13 (type signal)
+   )
+   (layer I14 (type signal)
+   )
+   (layer BOT (type signal)
+   )
+  )
+  (library_out
+  (padstack $VIA#0_SIGNAL
+   (shape (circ TOP 76200 0 0))
+   (shape (circ I1 76200 0 0))
+   (shape (circ I2 76200 0 0))
+   (shape (circ I3 76200 0 0))
+   (shape (circ I4 76200 0 0))
+   (shape (circ I5 76200 0 0))
+   (shape (circ I6 76200 0 0))
+   (shape (circ I7 76200 0 0))
+   (shape (circ I8 76200 0 0))
+   (shape (circ I9 76200 0 0))
+   (shape (circ I10 76200 0 0))
+   (shape (circ I11 76200 0 0))
+   (shape (circ I12 76200 0 0))
+   (shape (circ I13 76200 0 0))
+   (shape (circ I14 76200 0 0))
+   (shape (circ BOT 76200 0 0))
+  )
+  (padstack $VIA#0_POWER
+   (shape (circ TOP 76200 0 0))
+   (shape (circ I1 76200 0 0))
+   (shape (circ I2 76200 0 0))
+   (shape (circ I3 76200 0 0))
+   (shape (circ I4 76200 0 0))
+   (shape (circ I5 76200 0 0))
+   (shape (circ I6 76200 0 0))
+   (shape (circ I7 76200 0 0))
+   (shape (circ I8 76200 0 0))
+   (shape (circ I9 76200 0 0))
+   (shape (circ I10 76200 0 0))
+   (shape (circ I11 76200 0 0))
+   (shape (circ I12 76200 0 0))
+   (shape (circ I13 76200 0 0))
+   (shape (circ I14 76200 0 0))
+   (shape (circ BOT 76200 0 0))
+  )
+  )
+  (network_out
+   (Net #00000 
+   (rule
+   )
+   (wire (path BOT 25400  889000 -762000 889000 508000 762000 508000
+     762000 889000 190500 889000 190500 2540000 -254000 2540000)
+    (connect (terminal pin U1-12) (terminal pin C1-0))
+   )
+   )
+   (Net #00002 
+   (rule
+   )
+   (wire (path TOP 25400  1016000 444500 1016000 889000 -1905000 889000
+     -1905000 1143000 -2159000 1143000)
+    (connect (terminal via) (terminal pin C2-0))
+   )
+   (wire (path BOT 25400  1143000 -762000 1143000 -635000 1066800 -635000
+     1066800 127000 1092200 127000 1092200 444500 1016000 444500)
+    (connect (terminal pin U1-13) (terminal via))
+   )
+   (via $VIA#0_SIGNAL 1016000 444500)
+   )
+   (Net #00006 
+   (rule
+   )
+   (wire (path TOP 25400  -2540000 -1016000 -2540000 -762000 -2159000 -762000)
+    (connect (terminal pin R1-0) (terminal pin U1-0))
+   )
+   )
+   (Net #00013 
+   (rule
+   )
+   )
+   (Net #00014 
+   (rule
+   )
+   )
+   (Net #00015 
+   (rule
+   )
+   )
+   (Net #00016 
+   (rule
+   )
+   (wire (path TOP 25400  -3175000 -2540000 -3492500 -2540000 -3492500 -2794000
+     -4191000 -2794000 -4191000 -2540000 -4445000 -2540000)
+    (connect (terminal pin AQUECEDOR-0) (terminal pin R7-1))
+   )
+   )
+   (Net #00017 
+   (rule
+   )
+   (wire (path TOP 25400  -2921000 -127000 1524000 -127000 1524000 889000
+     1333500 889000 1333500 1893000 1874000 1893000)
+    (connect (terminal via) (terminal pin RL1-2))
+   )
+   (wire (path BOT 25400  -2921000 -2540000 -2921000 -127000)
+    (connect (terminal pin AQUECEDOR-1) (terminal via))
+   )
+   (via $VIA#0_SIGNAL -2921000 -127000)
+   )
+   (Net #00020 
+   (rule
+   )
+   (wire (path TOP 25400  1016000 2540000 381000 2540000)
+    (connect (terminal pin R3-0) (terminal pin ALERTA-0))
+   )
+   )
+   (Net #00026 
+   (rule
+   )
+   (wire (path TOP 25400  -3556000 -1270000 -4318000 -1270000 -4318000 -889000)
+    (connect (terminal pin R6-0) (terminal pin ENABLE_SENSORES-0))
+   )
+   )
+   (Net #00029 
+   (rule
+   )
+   (wire (path BOT 25400  -3302000 -1905000 -3556000 -1905000 -3556000 -1714500
+     -4635500 -1714500 -4635500 0 -4318000 0)
+    (connect (terminal pin R5-0) (terminal pin ENALE_LCD-0))
+   )
+   )
+   (Net #00049 
+   (rule
+   )
+   (wire (path BOT 25400  1143000 -2413000 -1397000 -2413000 -1397000 -762000)
+    (connect (terminal pin BATERIA-2) (terminal pin U1-3))
+   )
+   )
+   (Net #00051 
+   (rule
+   )
+   (wire (path BOT 25400  127000 -1143000 -635000 -1143000 -635000 -762000)
+    (connect (terminal pin BALANCA-2) (terminal pin U1-6))
+   )
+   )
+   (Net #00052 
+   (rule
+   )
+   (wire (path TOP 25400  -4445000 635000 -4191000 635000 -4191000 190500
+     127000 190500)
+    (connect (terminal pin R2-1) (terminal via))
+   )
+   (wire (path BOT 25400  127000 190500 127000 -762000)
+    (connect (terminal via) (terminal pin U1-9))
+   )
+   (wire (path TOP 25400  127000 190500 1270000 190500 1270000 2286000
+     2032000 2286000 2032000 2540000)
+    (connect (terminal via) (terminal pin R3-1))
+   )
+   (via $VIA#0_SIGNAL 127000 190500)
+   )
+   (Net #00054 
+   (rule
+   )
+   (wire (path TOP 25400  -2540000 -1524000 -190500 -1524000 -190500 -952500
+     1905000 -952500 1905000 -762000)
+    (connect (terminal pin R4-0) (terminal pin U1-16))
+   )
+   )
+   (Net #00072 
+   (rule
+   )
+   (wire (path BOT 25400  -4445000 1651000 -4445000 2032000)
+    (connect (terminal pin R2-0) (terminal pin Q1-1))
+   )
+   )
+   (Net #00076 
+   (rule
+   )
+   (wire (path BOT 25400  -3556000 -1524000 -3365500 -1524000 -3365500 2159000
+     -3683000 2159000 -3683000 2032000)
+    (connect (terminal pin R4-1) (terminal pin Q2-1))
+   )
+   )
+   (Net #00077 
+   (rule
+   )
+   (wire (path TOP 25400  -2872000 2032000 -1145345 2032000 -1145345 1714500
+     -444500 1714500 -444500 1893000 -126000 1893000)
+    (connect (terminal pin D1-0) (terminal pin RL1-1))
+   )
+   (wire (path TOP 25400  -3886200 2032000 -3886200 1905000 -3238500 1905000
+     -3238500 2032000 -2872000 2032000)
+    (connect (terminal pin Q2-0) (terminal pin D1-0))
+   )
+   )
+   (Net #00079 
+   (rule
+   )
+   (wire (path TOP 25400  2224000 1143000 2032000 1143000 2032000 -381000
+     -3238500 -381000 -3238500 -889000 -3556000 -889000)
+    (connect (terminal pin RL1-4) (terminal pin B1-1))
+   )
+   )
+   (Net #00081 
+   (rule
+   )
+   (wire (path BOT 25400  -3810000 -889000 -3810000 -1524000 -4445000 -1524000)
+    (connect (terminal pin B1-0) (terminal pin R7-0))
+   )
+   )
+   (Net C 
+   (rule
+   )
+   (wire (path BOT 25400  -3937000 889000 -4648200 889000 -4648200 2032000)
+    (connect (terminal pin BUZ_ALERTA-1) (terminal pin Q1-0))
+   )
+   )
+   (Net D0 
+   (rule
+   )
+   (wire (path TOP 25400  1905000 -1397000 1905000 -1587500 2921000 -1587500
+     2921000 -952500 2413000 -952500 2413000 -762000)
+    (connect (terminal pin LCD1-3) (terminal pin U1-18))
+   )
+   )
+   (Net D1 
+   (rule
+   )
+   (wire (path BOT 25400  2413000 -1397000 2413000 -1587500 2921000 -1587500
+     2921000 -762000 2667000 -762000)
+    (connect (terminal pin LCD1-5) (terminal pin U1-19))
+   )
+   )
+   (Net D4 
+   (rule
+   )
+   (wire (path BOT 25400  1143000 762000 1270000 762000 1270000 -889000
+     1905000 -889000 1905000 -1143000)
+    (connect (terminal pin U1-26) (terminal pin LCD1-10))
+   )
+   )
+   (Net D5 
+   (rule
+   )
+   (wire (path TOP 25400  1143000 -508000 2032000 -508000 2032000 -1003300
+     1651001 -1003300 1651001 -1143000 1651000 -1143000)
+    (connect (terminal via) (terminal pin LCD1-11))
+   )
+   (wire (path BOT 25400  889000 762000 1016000 762000 1016000 635000
+     1143000 635000 1143000 -508000)
+    (connect (terminal pin U1-27) (terminal via))
+   )
+   (via $VIA#0_SIGNAL 1143000 -508000)
+   )
+   (Net D6 
+   (rule
+   )
+   (wire (path TOP 25400  825500 -1079500 825500 -1003300 1396999 -1003300
+     1396999 -1143000 1397000 -1143000)
+    (connect (terminal via) (terminal pin LCD1-12))
+   )
+   (wire (path BOT 25400  635000 762000 635000 444500 762000 444500
+     762000 -952500 825500 -952500 825500 -1079500)
+    (connect (terminal pin U1-28) (terminal via))
+   )
+   (via $VIA#0_SIGNAL 825500 -1079500)
+   )
+   (Net D7 
+   (rule
+   )
+   (wire (path BOT 25400  1016000 317500 1016000 -889000 1143000 -889000
+     1143000 -1143000)
+    (connect (terminal via) (terminal pin LCD1-13))
+   )
+   (wire (path TOP 25400  508000 762000 508000 317500 1016000 317500)
+    (connect (terminal via) (terminal via))
+   )
+   (wire (path BOT 25400  381000 762000 508000 762000)
+    (connect (terminal pin U1-29) (terminal via))
+   )
+   (via $VIA#0_SIGNAL 1016000 317500)
+   (via $VIA#0_SIGNAL 508000 762000)
+   )
+   (Net ENLCD 
+   (rule
+   )
+   (wire (path TOP 25400  -2286000 -1905000 -2667000 -1905000 -2667000 -1397000
+     -254000 -1397000 -254000 -762000 -127000 -762000)
+    (connect (terminal pin R5-1) (terminal pin U1-8))
+   )
+   )
+   (Net ENSENS 
+   (rule
+   )
+   (wire (path TOP 25400  -2540000 -1270000 -381000 -1270000 -381000 -762000)
+    (connect (terminal pin R6-1) (terminal pin U1-7))
+   )
+   )
+   (Net GND 
+   (rule
+   )
+   (wire (path BOT 25400  -4318000 -254000 -3492500 -254000 -3492500 1079500
+     -3556000 1079500 -3556000 1270000)
+    (connect (terminal pin ENALE_LCD-1) (terminal pin J1-1))
+   )
+   (wire (path BOT 25400  635000 -762000 635000 381000 127000 381000
+     127000 762000)
+    (connect (terminal pin U1-11) (terminal pin U1-30))
+   )
+   (wire (path TOP 25400  -3556000 1270000 -2540000 1270000 -2540000 889000)
+    (connect (terminal pin J1-1) (terminal pin TEMP_INT-2))
+   )
+   (wire (path BOT 25400  -444500 1333500 127000 1333500 127000 762000)
+    (connect (terminal wire) (terminal pin U1-30))
+   )
+   (wire (path TOP 25400  1143000 -1397000 1143000 -1587500 1651000 -1587500
+     1651000 -1397000)
+    (connect (terminal pin LCD1-0) (terminal pin LCD1-2))
+   )
+   (wire (path BOT 25400  -2540000 889000 -2540000 1397000 -2159000 1397000)
+    (connect (terminal pin TEMP_INT-2) (terminal pin C2-1))
+   )
+   (wire (path BOT 25400  -444500 1333500 -444500 2032000 -254000 2032000
+     -254000 2286000)
+    (connect (terminal wire) (terminal pin C1-1))
+   )
+   (wire (path TOP 25400  635000 -1143000 635000 -1397000 1143000 -1397000)
+    (connect (terminal pin BALANCA-0) (terminal pin LCD1-0))
+   )
+   (wire (path BOT 25400  -3556000 1270000 -3556000 1587500 -3479800 1587500
+     -3479800 2032000)
+    (connect (terminal pin J1-1) (terminal pin Q2-2))
+   )
+   (wire (path BOT 25400  -444500 1333500 -444500 1143000 -1270000 1143000
+     -1270000 1397000)
+    (connect (terminal wire) (terminal pin TEMP_EXT-2))
+   )
+   (wire (path TOP 25400  -2159000 1397000 -1270000 1397000)
+    (connect (terminal pin C2-1) (terminal pin TEMP_EXT-2))
+   )
+   (wire (path TOP 25400  -3479800 2032000 -3479800 2159000 -4000500 2159000
+     -4000500 2032000 -4241800 2032000)
+    (connect (terminal pin Q2-2) (terminal pin Q1-2))
+   )
+   (wire (path TOP 25400  -254000 2286000 381000 2286000)
+    (connect (terminal pin C1-1) (terminal pin ALERTA-1))
+   )
+   (wire (path BOT 25400  1143000 -1397000 1143000 -1905000)
+    (connect (terminal pin LCD1-0) (terminal pin BATERIA-0))
+   )
+   (wire (path BOT 25400  1651000 -1397000 1651000 -1651000 2159000 -1651000
+     2159000 -1397000)
+    (connect (terminal pin LCD1-2) (terminal pin LCD1-4))
+   )
+   (wire (path BOT 25400  635000 -762000 635000 -1143000)
+    (connect (terminal pin U1-11) (terminal pin BALANCA-0))
+   )
+   (wire (path BOT 25400  -4318000 -254000 -4318000 -635000)
+    (connect (terminal pin ENALE_LCD-1) (terminal pin ENABLE_SENSORES-1))
+   )
+   )
+   (Net TEMPEXT 
+   (rule
+   )
+   (wire (path BOT 25400  -1016000 1397000 -1016000 1587500 -1524000 1587500
+     -1524000 -508000 -1651000 -508000 -1651000 -762000)
+    (connect (terminal pin TEMP_EXT-1) (terminal pin U1-2))
+   )
+   )
+   (Net TEMPINT 
+   (rule
+   )
+   (wire (path BOT 25400  -2540000 635000 -1905000 635000 -1905000 -762000)
+    (connect (terminal pin TEMP_INT-1) (terminal pin U1-1))
+   )
+   )
+   (Net VCC/VDD 
+   (rule
+   )
+   (wire (path TOP 25400  -127000 762000 -127000 381000 -2540000 381000)
+    (connect (terminal pin U1-31) (terminal pin TEMP_INT-0))
+   )
+   (wire (path BOT 25400  -127000 762000 -127000 317500 381000 317500
+     381000 -762000)
+    (connect (terminal pin U1-31) (terminal pin U1-10))
+   )
+   (wire (path BOT 25400  381000 -1143000 381000 -2159000 1143000 -2159000)
+    (connect (terminal pin BALANCA-1) (terminal pin BATERIA-1))
+   )
+   (wire (path TOP 25400  -3683000 889000 -3683000 381000 -2540000 381000)
+    (connect (terminal pin BUZ_ALERTA-0) (terminal pin TEMP_INT-0))
+   )
+   (wire (path BOT 25400  1397000 -1397000 1397000 -2159000 1143000 -2159000)
+    (connect (terminal pin LCD1-1) (terminal pin BATERIA-1))
+   )
+   (wire (path TOP 25400  -762000 1397000 -126000 1397000 -126000 1133540)
+    (connect (terminal pin TEMP_EXT-0) (terminal pin RL1-0))
+   )
+   (wire (path BOT 25400  -3683000 889000 -3683000 1079500 -3810000 1079500
+     -3810000 1270000)
+    (connect (terminal pin BUZ_ALERTA-0) (terminal pin J1-0))
+   )
+   (wire (path BOT 25400  -126000 1133540 -127000 1133540 -127000 762000)
+    (connect (terminal pin RL1-0) (terminal pin U1-31))
+   )
+   (wire (path BOT 25400  -762000 1397000 -762000 2032000)
+    (connect (terminal pin TEMP_EXT-0) (terminal pin D1-1))
+   )
+   (wire (path BOT 25400  -2540000 381000 -2540000 0)
+    (connect (terminal pin TEMP_INT-0) (terminal pin R1-1))
+   )
+   (wire (path BOT 25400  381000 -762000 381000 -1143000)
+    (connect (terminal pin U1-10) (terminal pin BALANCA-1))
+   )
+   )
+  )
+ )
