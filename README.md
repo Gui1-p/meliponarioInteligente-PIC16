@@ -2,9 +2,27 @@
 
 Sistema embarcado para monitoramento e controle climático de uma colmeia de abelhas sem ferrão (meliponíneos), desenvolvido como trabalho final da disciplina de Microprocessadores e Microcontroladores (UFSC Araranguá).
 
+![Esquemático do circuito no Proteus](Hardware/esquematico-proteus.png)
+
+*Esquemático no Proteus 8: PIC16F877A, 2x LM35, potenciômetros de bateria e balança, LCD 20x4, aquecedor, LEDs de enable e alerta sonoro com buzzer.*
+
 ## Objetivo
 
 Manter a temperatura do ninho na faixa ideal (28–34 °C) acionando um aquecedor quando a temperatura cai, disparando um alerta em condições críticas, registrando eventos de manejo (abertura da tampa para retirada de mel) e exibindo todas as informações num display LCD quando solicitado.
+
+## Visão geral do funcionamento
+
+1. **Boot:** configura pinos, Timer1, interrupções, LCD e conversor A/D; espera 500 ms para os sensores estabilizarem e faz a primeira medição na hora.
+2. **Laço principal**, executado cada vez que o PIC acorda:
+   1. zera o watchdog (`CLRWDT()`);
+   2. se o botão do display foi apertado, liga o LCD e mostra os dados;
+   3. se a tampa foi aberta, guarda o peso anterior ao manejo;
+   4. a cada intervalo de medição, lê os sensores e decide aquecedor e alerta;
+   5. passado o tempo de espera pós-manejo, calcula o peso retirado;
+   6. 30 s depois do último aperto do botão, apaga o LCD;
+   7. verifica o botão de teste do watchdog;
+   8. volta a dormir (`SLEEP()`).
+3. **O que acorda o PIC:** overflow do Timer1 (a cada 2 s), abertura da tampa (RB0) e botão do display (RB4).
 
 ## Hardware
 
@@ -17,7 +35,7 @@ Simulação em Proteus 8 (sem montagem física).
 - Alerta sonoro: **buzzer** de 5 V acionado por transistor NPN **BC337** (ver [Circuito de alerta](#circuito-de-alerta-re2))
 - Sensores:
   - 2x **LM35** (temperatura interna e externa)
-  - Potenciômetro simulando a bateria (0–15 V)
+  - Potenciômetro simulando a bateria (0–15,3 V)
   - Potenciômetro simulando a balança (0–20,46 kg)
 
 ### Mapa de pinos
@@ -28,11 +46,11 @@ Simulação em Proteus 8 (sem montagem física).
 | RA1/AN1 | LM35 externo | entrada analógica |
 | RA2/AN2 | Bateria | entrada analógica |
 | RA5/AN4 | Balança | entrada analógica |
-| RB0/INT | Endstop da tampa | interrupção externa |
-| RB4 | Botão do display | interrupt-on-change |
+| RB0/INT | Endstop da tampa (ENDS_TAMPA) | interrupção externa |
+| RB4 | Botão do display (BTN_DISPLAY) | interrupt-on-change |
 | RB5 | Botão de teste do WDT | entrada |
 | RC0/T1CKI | Clock externo 32768 Hz | clock do Timer1 |
-| RC2 | Aquecedor | saída (LED) |
+| RC2 | Aquecedor | saída (LED com R4 de 330 Ω) |
 | RE0 | Enable sensores | saída (LED) |
 | RE1 | Enable LCD | saída (LED) |
 | RE2 | Alerta | saída (LED com R3 de 220 Ω + base do BC337 com R2 de 1 kΩ) |
@@ -93,24 +111,26 @@ Com 12 Ω o buzzer pediria cerca de 417 mA, e com apenas 4,3 mA de corrente de b
 Firmware/melInteligente.X/
   main.c            pragmas, variáveis globais, ISR e main()
   config.h          defines de pinos, intervalos, _XTAL_FREQ, modo DEMO
-  mainFunctions.c   inicialização do A/D e funções de leitura
+  mainFunctions.c   atualizarDisplay() e funções do conversor A/D
   mainFunctions.h   protótipos
-  lcd.h             biblioteca do LCD (electroSome, header-only)
-  lcd.c             vazio
+  lcd.c             funções do LCD HD44780 em 4 bits (baseadas na electroSome)
+  lcd.h             protótipos do LCD
 
 Hardware/
-  Meliponario.pdsprj    esquemático do Proteus
+  Meliponario.pdsprj          esquemático do Proteus
+  esquematico-proteus.png     print do esquemático
 ```
 
 ## Como compilar e rodar
 
 1. Abrir `Firmware/melInteligente.X/` no **MPLAB X IDE 5.35+**
-2. Compilador: **XC8 v4.00**
-3. Build → gera o `.hex` em `dist/default/production/`
-4. Abrir `Hardware/Meliponario.pdsprj` no Proteus
-5. Duplo clique no PIC e apontar o campo **Program File** para o `.hex` gerado
-6. Confirmar **Processor Clock Frequency = 4 MHz**
-7. Iniciar a simulação
+2. Conferir que `main.c`, `mainFunctions.c` e `lcd.c` estão em *Source Files*
+3. Compilador: **XC8 v4.00**
+4. Build → gera o `.hex` em `dist/default/production/`
+5. Abrir `Hardware/Meliponario.pdsprj` no Proteus
+6. Duplo clique no PIC e apontar o campo **Program File** para o `.hex` gerado
+7. Confirmar **Processor Clock Frequency = 4 MHz**
+8. Iniciar a simulação
 
 ## Configuração do firmware
 
@@ -131,44 +151,89 @@ Comentando `#define DEMO`:
 - Peso: **gramas**
 - Bateria: **mV**
 
-## Implementado
+## Como o firmware funciona
 
-### Núcleo
-- Clock de tempo via Timer1 assíncrono com cristal externo de 32768 Hz
-- Sleep entre eventos (baixo consumo)
-- Watchdog habilitado via pragma
-- 3 interrupções: Timer1 overflow, INT (tampa), interrupt-on-change (botão)
+### Tempo e baixo consumo
+- O **Timer1** roda em modo assíncrono com o clock externo de 32768 Hz. Ele estoura a cada 2 s, e a interrupção soma 2 à variável `segundos`, que é o relógio de todo o sistema (32 bits).
+- Entre um evento e outro o PIC fica em `SLEEP()`. Os pinos de saída mantêm o último valor durante o sono.
+- O **watchdog** está ligado por pragma, com prescaler 1:128 (cerca de 2,3 s). O laço principal zera o contador a cada volta.
+
+### Interrupções
+| Fonte | O que faz |
+|---|---|
+| Timer1 (overflow) | `segundos += 2` |
+| INT / RB0 (tampa, borda de descida) | marca `flagTampa` e registra o instante do manejo |
+| Interrupt-on-change / RB4 (botão) | registra o instante do aperto, usado para a contagem dos 30 s do display |
 
 ### Medição
-- 4 canais analógicos lidos periodicamente
-- Temperatura em décimos de °C com cast para `long` evitando estouro de `int`
-- Peso em gramas, bateria em mV, balança em passos calibrados
+- Conversor A/D de 10 bits, resultado justificado à direita, clock Fosc/8. O A/D é configurado **antes de qualquer leitura**.
+- Antes de cada rodada de medições o pino `EN_SENSORES` (RE0) vai a 1, e volta a 0 quando ela termina.
+- Cada grandeza é convertida em inteiro, sem ponto flutuante:
 
-### Controle de aquecedor e alerta
-Lógica por faixas em cascata:
-- Bateria < 11800 mV → aquecedor desligado, alerta ligado
-- Temperatura > 34 °C → aquecedor desligado, alerta ligado
-- Temperatura < 29 °C e bateria ≥ 12400 mV → aquecedor ligado
-- Temperatura < 28 °C com bateria média → aquecedor ligado
-- Temperatura > 31 °C → aquecedor desligado (histerese)
-- Fora dessas faixas → ambos desligados
+| Grandeza | Canal | Conta | Resolução |
+|---|---|---|---|
+| Temperatura interna | AN0 | `leitura × 49 / 10` (décimos de °C, com `long` para não estourar o `int`) | ~0,5 °C |
+| Temperatura externa | AN1 | idem | ~0,5 °C |
+| Bateria | AN2 | `leitura × 15` (mV) | 15 mV |
+| Peso | AN4 | `leitura × 20` (g) | 20 g |
+
+No fundo de escala (leitura 1023), a bateria vale 15,3 V e a balança, 20,46 kg.
+
+### Controle do aquecedor
+A decisão é tomada a cada medição, em cascata:
+
+| Condição | Aquecedor | Alerta |
+|---|---|---|
+| Bateria < 11,8 V **ou** T > 34,0 °C | desligado | ligado (ver abaixo) |
+| T < 29,0 °C e bateria ≥ 12,4 V | **ligado** | desligado |
+| T < 28,0 °C (bateria entre 11,8 V e 12,4 V) | **ligado** | desligado |
+| Demais casos (inclui T > 31,0 °C) | desligado | desligado |
+
+Cada medição decide sozinha, sem memória do estado anterior: o aquecedor só fica ligado enquanto a medição mais recente estiver abaixo do limite de ligação.
+
+### Alerta
+Quando há bateria baixa ou temperatura acima de 34 °C, o aquecedor é desligado e o `ALERTA` (LED + buzzer) pisca com **300 ms ligado e 600 ms desligado**. Durante o alerta:
+- a cada volta o programa zera o watchdog e relê a grandeza que causou o alerta (a bateria; se ela estiver normal, a temperatura);
+- o laço termina quando as duas voltam ao normal, e o programa retorna ao ciclo de sono;
+- o PIC não dorme, e o botão do display e a tampa só são atendidos depois que a condição some.
 
 ### Manejo
-- Interrupção na tampa (RB0) marca flag e registra instante
-- Antes da medição seguinte, salva `pesoAnterior`
-- Após `ESPERA_POS_MANEJO_S` segundos, calcula `pesoRetirado = pesoAnterior - peso` e trava (só reabre com nova tampa)
+- A abertura da tampa (RB0) marca `flagTampa` e registra o instante.
+- No laço, `pesoAnterior` recebe o último peso medido.
+- Passado `ESPERA_POS_MANEJO_S`, calcula-se `pesoRetirado = pesoAnterior − peso` e a pesagem trava (só dispara de novo com nova abertura da tampa).
+- Se a diferença for negativa, o display mostra 0.00 kg.
 
 ### Display
-- Função `atualizarDisplay()` escreve 4 linhas via `sprintf`:
-  ```
-  Ti:29.8C Te:14.8C
-  Peso: 12.34 kg
-  Retirado: 0.42 kg
-  Manejo:3d Bat:12.4V
-  ```
-- Pressionar `BTN_DISPLAY` liga o LCD por 30 s
-- Após 30 s, `Lcd_Clear()` é chamado e `EN_LCD` é desligado
-- Flag `displayLigado` evita re-inicialização do LCD a cada volta do laço
+`atualizarDisplay()` escreve 4 linhas via `sprintf`:
+
+```
+Ti:29.8C Te:14.8C
+Peso: 12.34 kg
+Retirado: 0.42 kg
+Manejo:3d Bat:12.4V
+```
+
+- `Manejo` são os dias desde a última abertura da tampa (ou desde a energização, se ainda não houve manejo).
+- Pressionar `BTN_DISPLAY` (RB4) liga o LCD (`EN_LCD = 1`, `Lcd_Init()`) por 30 s. Depois disso, `Lcd_Clear()` é chamado e `EN_LCD` é desligado.
+- O display mostra os valores da última medição e não se atualiza enquanto está ligado.
+- A flag `displayLigado` evita reinicializar o LCD a cada volta do laço.
+
+### Teste do watchdog
+Segurar o botão **WDT** (RB5) faz o programa entrar em `while(1)` sem zerar o contador. Cerca de 2,3 s depois o watchdog reinicia o PIC.
+
+## Roteiro de testes no Proteus (modo DEMO)
+
+| # | Teste | Como fazer | Esperado |
+|---|---|---|---|
+| 1 | Leitura inicial | Dê Play e aperte BTN_DISPLAY nos primeiros 10 s | Valores iguais aos das sondas e potenciômetros, sem sinal negativo |
+| 2 | Tempo do display | Solte o botão e aguarde | Cerca de 30 s depois o LCD apaga e RE1 desliga |
+| 3 | Aquecedor, bateria boa | Bateria em 90 %, LM35 interno em 27 °C | RC2 liga em até 10 s; com LM35 em 32 °C, desliga |
+| 4 | Aquecedor, bateria média | Bateria em 79 % (~12,1 V), LM35 em 28,5 °C, depois 27,5 °C | RC2 desligado em 28,5 °C e ligado em 27,5 °C |
+| 5 | Alerta por calor | LM35 interno em 35 °C | RC2 desliga e RE2 pisca (300 ms / 600 ms); com 30 °C, o piscar para |
+| 6 | Alerta por bateria | Bateria em 70 % (~10,7 V) | RE2 pisca; com 90 %, para |
+| 7 | Manejo | Anote o peso, aperte ENDS_TAMPA, reduza o pot da balança em ~10 %, aguarde 40 s e aperte BTN_DISPLAY | `Retirado` igual à diferença de peso |
+| 8 | Contagem de dias | Aguarde cerca de 130 s depois do manejo | `Manejo:1d` |
+| 9 | Watchdog | Segure o botão WDT por alguns segundos | O PIC reinicia (o contador de dias volta a 0) |
 
 ## Problemas conhecidos
 
@@ -183,8 +248,12 @@ Lógica por faixas em cascata:
 | 1 | ≥ 4 entradas | 7 entradas (2 LM35, bateria, balança, tampa, botão display, botão WDT) |
 | 2 | ≥ 1 analógica | 4 entradas analógicas (AN0, AN1, AN2, AN4) |
 | 3 | ≥ 4 saídas | Aquecedor, EN sensores, EN LCD, alerta (LED + buzzer acionado por BC337) + pinos do LCD |
-| 4 | Watchdog | `#pragma config WDTE = ON` |
+| 4 | Watchdog | `#pragma config WDTE = ON`, com botão de teste em RB5 |
 | 5 | Timer | Timer1 em modo assíncrono com clock externo |
 | 6 | LCD | LCD 20x4 em modo 4 bits |
 | 7 | Interrupção | 3 interrupções implementadas |
 | 8 | Originalidade | Monitoramento de meliponário com controle térmico, detecção de manejo e cálculo de peso retirado |
+
+## Autores
+
+Isis Valois Sampaio e Guilherme Paiva Peres
