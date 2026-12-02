@@ -27,6 +27,7 @@ volatile uint32_t segundos = 0;
 uint32_t instanteUltimaMedicao = 0;
 uint32_t instanteUltimoManejo = 0;
 uint32_t instanteUltimoBotaoDisplay = 0;
+uint32_t instanteAlerta = 0;
 
 volatile __bit flagTampa = 0;  //Se a tampa for aberta ele deve ir para 1
 
@@ -64,7 +65,7 @@ void main(void) {
     
     int displayLigado = 0;
     int primeiraMedicao = 1;    // forca uma medicao logo no boot (sem esperar o intervalo)
-            
+    int alertaAtivo = 0;
     
     TRISA = 0xFF;           // RA0-RA5 entradas (analogicas)
     TRISB = 0xFF;           // RB0, RB4, RB5 entradas
@@ -148,36 +149,53 @@ void main(void) {
             peso = lerPeso();
             cargaBateria = lerBateria();
             
-            if(cargaBateria < 11800 || tempInterna > 340){
+            int situacaoAlerta = 0;
+                    
+            if(cargaBateria < 11800){
                 AQUECEDOR = 0;
-                while(cargaBateria < 11800 || tempInterna > 340){
-                    CLRWDT();
-                    if(cargaBateria < 11800) cargaBateria = lerBateria();
-                    else tempInterna = lerTemperatura(1);
-                    ALERTA = 1;
-                    __delay_ms(300);
-                    ALERTA = 0;
-                    __delay_ms(600);
-                }
+                situacaoAlerta = 1;
             }
-            
+            else if (tempInterna > 340){
+                AQUECEDOR = 0;
+                situacaoAlerta = 1;
+            }
             else if(tempInterna < 290 && cargaBateria >= 12400){
                 AQUECEDOR = 1;
-                ALERTA = 0;
+                situacaoAlerta = 0;
             }
             else if(tempInterna < 280){  // bateria media mas situacao critica
                 AQUECEDOR = 1;
-                ALERTA = 0;
+                situacaoAlerta = 0;
             }
             else if(tempInterna > 310){  // histerese
                 AQUECEDOR = 0;
-                ALERTA = 0;
+                situacaoAlerta = 0;
             }
             else{
                 AQUECEDOR = 0;
-                ALERTA = 0;
+                situacaoAlerta = 0;
             }
+            
+            if(situacaoAlerta && !alertaAtivo){
+                ALERTA = 1;
+                instanteAlerta = segundos;
+            }
+            alertaAtivo = situacaoAlerta;
             EN_SENSORES = 0;
+        }
+        
+        if(alertaAtivo){
+            if(ALERTA && segundos - instanteAlerta >= 1){
+                ALERTA = 0;
+                instanteAlerta = segundos;
+            }
+            else if(!ALERTA && segundos - instanteAlerta >= 2){
+                ALERTA = 1;
+                instanteAlerta = segundos;
+            }
+        }
+        else{
+            ALERTA = 0;
         }
 
         // pesagem pos manejo
