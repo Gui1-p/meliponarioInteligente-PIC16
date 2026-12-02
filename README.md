@@ -4,7 +4,7 @@ Sistema embarcado para monitoramento e controle climático de uma colmeia de abe
 
 ![Esquemático do circuito no Proteus](Hardware/esquematico-proteus.png)
 
-*Esquemático no Proteus 8: PIC16F877A, 2x LM35, potenciômetros de bateria e balança, LCD 20x4, aquecedor, LEDs de enable e alerta sonoro com buzzer.*
+*Esquemático no Proteus 8: PIC16F877A, 2x LM35, potenciômetros de bateria e balança, LCD 20x4, aquecedor acionado por relé, LEDs de enable e alerta sonoro com buzzer.*
 
 ## Objetivo
 
@@ -18,11 +18,14 @@ Manter a temperatura do ninho na faixa ideal (28–34 °C) acionando um aquecedo
    2. se o botão do display foi apertado, liga o LCD e mostra os dados;
    3. se a tampa foi aberta, guarda o peso anterior ao manejo;
    4. a cada intervalo de medição, lê os sensores e decide aquecedor e alerta;
-   5. passado o tempo de espera pós-manejo, calcula o peso retirado;
-   6. 30 s depois do último aperto do botão, apaga o LCD;
-   7. verifica o botão de teste do watchdog;
-   8. volta a dormir (`SLEEP()`).
+   5. se há alerta ativo, liga ou desliga o buzzer conforme o tempo (ciclo de 2 s ligado / 2 s desligado);
+   6. passado o tempo de espera pós-manejo, calcula o peso retirado;
+   7. 30 s depois do último aperto do botão, apaga o LCD;
+   8. verifica o botão de teste do watchdog;
+   9. volta a dormir (`SLEEP()`).
 3. **O que acorda o PIC:** overflow do Timer1 (a cada 2 s), abertura da tampa (RB0) e botão do display (RB4).
+
+Nenhuma etapa usa laços de espera longos: o PIC dorme entre os eventos, inclusive durante um alerta.
 
 ## Hardware
 
@@ -32,6 +35,7 @@ Simulação em Proteus 8 (sem montagem física).
 - Microcontrolador: **PIC16F877A** (4 MHz, cristal com capacitores de 33 pF)
 - Clock externo para Timer1: **32768 Hz** em T1CKI/RC0 (fonte DCLOCK do Proteus)
 - Display **LCD 20x4** (LM044L / HD44780) em modo 4 bits
+- Aquecedor: **relé** de 12 V (RL1) acionado por transistor NPN **BC337** (ver [Circuito do aquecedor](#circuito-do-aquecedor-rc2))
 - Alerta sonoro: **buzzer** de 5 V acionado por transistor NPN **BC337** (ver [Circuito de alerta](#circuito-de-alerta-re2))
 - Sensores:
   - 2x **LM35** (temperatura interna e externa)
@@ -50,13 +54,40 @@ Simulação em Proteus 8 (sem montagem física).
 | RB4 | Botão do display (BTN_DISPLAY) | interrupt-on-change |
 | RB5 | Botão de teste do WDT | entrada |
 | RC0/T1CKI | Clock externo 32768 Hz | clock do Timer1 |
-| RC2 | Aquecedor | saída (LED com R4 de 330 Ω) |
-| RE0 | Enable sensores | saída (LED) |
-| RE1 | Enable LCD | saída (LED) |
-| RE2 | Alerta | saída (LED com R3 de 220 Ω + base do BC337 com R2 de 1 kΩ) |
+| RC2 | Aquecedor | saída (base do Q2 BC337, que aciona o relé RL1) |
+| RE0 | Enable sensores | saída (LED com resistor de 330 Ω) |
+| RE1 | Enable LCD | saída (LED com resistor de 330 Ω) |
+| RE2 | Alerta | saída (LED com R3 de 220 Ω + base do Q1 BC337 com R2 de 1 kΩ) |
 | RD0, RD1 | LCD RS, E | saída |
 | RD4–RD7 | LCD D4–D7 | saída |
 | MCLR | Pull-up 10k + botão de reset | — |
+
+### Circuito do aquecedor (RC2)
+
+O aquecedor é uma carga que o pino do PIC não consegue acionar diretamente. A bobina do relé RL1 (12 V, 240 Ω) pede cerca de 50 mA, o dobro do que um pino do PIC16F877A fornece (25 mA). Por isso o RC2 comanda um transistor, e o transistor comanda o relé:
+
+- **RC2 → R4 (1 kΩ) → base do Q2 (BC337).** Quando o RC2 vai a nível alto, o Q2 conduz e energiza a bobina do relé.
+- **Diodo D1 (10A01)** em paralelo com a bobina, protegendo o transistor da tensão induzida quando o relé desliga.
+- Os **contatos do relé** chaveiam a carga do aquecedor (no Proteus, o LED AQUECEDOR).
+
+| Componente | Valor |
+|---|---|
+| R4 (base do Q2) | 1 kΩ |
+| Q2 | BC337 (NPN) |
+| RL1 | relé de 12 V, bobina de 240 Ω |
+| D1 | 10A01 |
+
+#### Dimensionamento
+
+Corrente de base (resistor de 1 kΩ, V<sub>BE</sub> ≈ 0,7 V):
+
+$$I_B = \frac{5 - 0{,}7}{1000} \approx 4{,}3\ \text{mA}$$
+
+Corrente da bobina, com 12 V sobre os 240 Ω:
+
+$$I_C = \frac{12}{240} = 50\ \text{mA} \qquad \frac{I_C}{I_B} = \frac{50}{4{,}3} \approx 12$$
+
+A relação I<sub>C</sub>/I<sub>B</sub> ≈ 12 está bem abaixo do ganho típico do BC337 (h<sub>FE</sub> ≥ 100), então o transistor satura e a bobina recebe praticamente toda a tensão. A corrente no pino RC2 fica em ~4,3 mA, muito abaixo dos 25 mA permitidos.
 
 ### Circuito de alerta (RE2)
 
@@ -146,6 +177,8 @@ Comentando `#define DEMO`:
 - Pesagem pós-manejo 10 min depois
 - 1 dia = 24 h
 
+O ciclo do alerta (2 s ligado / 2 s desligado) é o mesmo nos dois modos e está fixo em `main.c`.
+
 ### Unidades internas (sem ponto flutuante)
 - Temperatura: **décimos de °C** (298 = 29,8 °C)
 - Peso: **gramas**
@@ -155,7 +188,7 @@ Comentando `#define DEMO`:
 
 ### Tempo e baixo consumo
 - O **Timer1** roda em modo assíncrono com o clock externo de 32768 Hz. Ele estoura a cada 2 s, e a interrupção soma 2 à variável `segundos`, que é o relógio de todo o sistema (32 bits).
-- Entre um evento e outro o PIC fica em `SLEEP()`. Os pinos de saída mantêm o último valor durante o sono.
+- Entre um evento e outro o PIC fica em `SLEEP()`. Os pinos de saída mantêm o último valor durante o sono, então o buzzer e o aquecedor continuam no estado em que foram deixados.
 - O **watchdog** está ligado por pragma, com prescaler 1:128 (cerca de 2,3 s). O laço principal zera o contador a cada volta.
 
 ### Interrupções
@@ -192,10 +225,12 @@ A decisão é tomada a cada medição, em cascata:
 Cada medição decide sozinha, sem memória do estado anterior: o aquecedor só fica ligado enquanto a medição mais recente estiver abaixo do limite de ligação.
 
 ### Alerta
-Quando há bateria baixa ou temperatura acima de 34 °C, o aquecedor é desligado e o `ALERTA` (LED + buzzer) pisca com **300 ms ligado e 600 ms desligado**. Durante o alerta:
-- a cada volta o programa zera o watchdog e relê a grandeza que causou o alerta (a bateria; se ela estiver normal, a temperatura);
-- o laço termina quando as duas voltam ao normal, e o programa retorna ao ciclo de sono;
-- o PIC não dorme, e o botão do display e a tampa só são atendidos depois que a condição some.
+Quando há bateria baixa ou temperatura acima de 34 °C, o aquecedor é desligado e o `ALERTA` (LED + buzzer) liga na hora e passa a alternar com **2 s ligado e 2 s desligado**.
+
+- A medição só **marca** a condição de alerta. Quem liga e desliga o pino é o laço principal, comparando o relógio `segundos` com o instante da última troca.
+- Como `segundos` avança de 2 em 2, o ciclo tem resolução de 2 s, e o PIC só precisa acordar nas interrupções do Timer1.
+- Entre uma troca e outra o PIC dorme, e o botão do display e a tampa continuam sendo atendidos normalmente durante o alerta.
+- O alerta termina na **medição seguinte** que encontrar tudo normal (até 10 s depois no modo DEMO, até 5 min no modo real). Nesse momento o `ALERTA` é desligado.
 
 ### Manejo
 - A abertura da tampa (RB0) marca `flagTampa` e registra o instante.
@@ -227,13 +262,14 @@ Segurar o botão **WDT** (RB5) faz o programa entrar em `while(1)` sem zerar o c
 |---|---|---|---|
 | 1 | Leitura inicial | Dê Play e aperte BTN_DISPLAY nos primeiros 10 s | Valores iguais aos das sondas e potenciômetros, sem sinal negativo |
 | 2 | Tempo do display | Solte o botão e aguarde | Cerca de 30 s depois o LCD apaga e RE1 desliga |
-| 3 | Aquecedor, bateria boa | Bateria em 90 %, LM35 interno em 27 °C | RC2 liga em até 10 s; com LM35 em 32 °C, desliga |
+| 3 | Aquecedor, bateria boa | Bateria em 90 %, LM35 interno em 27 °C | RC2 liga em até 10 s e o relé fecha; com LM35 em 32 °C, desliga |
 | 4 | Aquecedor, bateria média | Bateria em 79 % (~12,1 V), LM35 em 28,5 °C, depois 27,5 °C | RC2 desligado em 28,5 °C e ligado em 27,5 °C |
-| 5 | Alerta por calor | LM35 interno em 35 °C | RC2 desliga e RE2 pisca (300 ms / 600 ms); com 30 °C, o piscar para |
-| 6 | Alerta por bateria | Bateria em 70 % (~10,7 V) | RE2 pisca; com 90 %, para |
-| 7 | Manejo | Anote o peso, aperte ENDS_TAMPA, reduza o pot da balança em ~10 %, aguarde 40 s e aperte BTN_DISPLAY | `Retirado` igual à diferença de peso |
-| 8 | Contagem de dias | Aguarde cerca de 130 s depois do manejo | `Manejo:1d` |
-| 9 | Watchdog | Segure o botão WDT por alguns segundos | O PIC reinicia (o contador de dias volta a 0) |
+| 5 | Alerta por calor | LM35 interno em 35 °C | RC2 desliga e RE2 alterna 2 s ligado / 2 s desligado; com 30 °C, para na medição seguinte |
+| 6 | Alerta por bateria | Bateria em 70 % (~10,7 V) | RE2 alterna 2 s / 2 s; com 90 %, para na medição seguinte |
+| 7 | Botão durante o alerta | Com o alerta ativo, aperte BTN_DISPLAY | O LCD liga normalmente e apaga 30 s depois |
+| 8 | Manejo | Anote o peso, aperte ENDS_TAMPA, reduza o pot da balança em ~10 %, aguarde 40 s e aperte BTN_DISPLAY | `Retirado` igual à diferença de peso |
+| 9 | Contagem de dias | Aguarde cerca de 130 s depois do manejo | `Manejo:1d` |
+| 10 | Watchdog | Segure o botão WDT por alguns segundos | O PIC reinicia (o contador de dias volta a 0) |
 
 ## Problemas conhecidos
 
@@ -247,7 +283,7 @@ Segurar o botão **WDT** (RB5) faz o programa entrar em `while(1)` sem zerar o c
 |---|-----------|-----------------|
 | 1 | ≥ 4 entradas | 7 entradas (2 LM35, bateria, balança, tampa, botão display, botão WDT) |
 | 2 | ≥ 1 analógica | 4 entradas analógicas (AN0, AN1, AN2, AN4) |
-| 3 | ≥ 4 saídas | Aquecedor, EN sensores, EN LCD, alerta (LED + buzzer acionado por BC337) + pinos do LCD |
+| 3 | ≥ 4 saídas | Aquecedor (relé acionado por BC337), EN sensores, EN LCD, alerta (LED + buzzer acionado por BC337) + pinos do LCD |
 | 4 | Watchdog | `#pragma config WDTE = ON`, com botão de teste em RB5 |
 | 5 | Timer | Timer1 em modo assíncrono com clock externo |
 | 6 | LCD | LCD 20x4 em modo 4 bits |
