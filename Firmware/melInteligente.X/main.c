@@ -53,7 +53,7 @@ void __interrupt() relogio(void)
 
 void main(void) {
     
-    // Tudo comeca em 0: NAO ler o A/D aqui, porque o conversor
+    // tudo comeca em 0: NAO ler o A/D aqui, porque o conversor
     // so eh configurado em inicializarInputAnalogico(), mais abaixo.
     int tempInterna = 0;
     int tempExterna = 0;
@@ -135,6 +135,7 @@ void main(void) {
         }
         
         if(primeiraMedicao || segundos - instanteUltimaMedicao >= INTERVALO_MEDICAO_S){
+            EN_SENSORES = 1;
             primeiraMedicao = 0;
             instanteUltimaMedicao = segundos;
             /*
@@ -147,15 +148,19 @@ void main(void) {
             peso = lerPeso();
             cargaBateria = lerBateria();
             
-            if(cargaBateria < 11800){
+            if(cargaBateria < 11800 || tempInterna > 340){
                 AQUECEDOR = 0;
-                while(cargaBateria < 11800){
+                while(cargaBateria < 11800 || tempInterna > 340){
+                    CLRWDT();
+                    if(cargaBateria < 11800) cargaBateria = lerBateria();
+                    else tempInterna = lerTemperatura(1);
                     ALERTA = 1;
                     __delay_ms(300);
                     ALERTA = 0;
                     __delay_ms(600);
                 }
             }
+            /*
             else if(tempInterna > 340){
                 AQUECEDOR = 0;
                 while(tempInterna > 340){
@@ -165,6 +170,7 @@ void main(void) {
                     __delay_ms(600);
                 }
             }
+            */
             else if(tempInterna < 290 && cargaBateria >= 12400){
                 AQUECEDOR = 1;
                 ALERTA = 0;
@@ -181,6 +187,7 @@ void main(void) {
                 AQUECEDOR = 0;
                 ALERTA = 0;
             }
+            EN_SENSORES = 0;
         }
 
         // pesagem pos manejo
@@ -200,7 +207,7 @@ void main(void) {
         }
         
         // botao para testar WDT
-        if (!BTN_TESTE_WDT) {   // botão de teste: trava sem CLRWDT
+        if (!BTN_TESTE_WDT) {   // botao de teste: trava sem CLRWDT
             while (1);
         }
         
